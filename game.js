@@ -287,12 +287,17 @@ function scheduleMusic() {
 }
 
 let prev = performance.now(), titleT = 0, snapped = false;
+let prevAng = 0;
 function frame(t) {
   const dt = Math.min(0.05, (t - prev) / 1000); prev = t;
   G.fakeT += dt;
   if (G.mode === 'play') { scheduleMusic(); updatePlay(dt); }
   else updateIdle(dt);
   S.updateCamera(S.frameTarget(W, H), 1 - Math.exp(-dt * 4));
+  // 回転の速さに合わせて葉を揺らす
+  const ang = S.spin.rotation.y;
+  if (S.bonsai && dt > 0) S.bonsai.sway(wrap(ang - prevAng) / dt, dt);
+  prevAng = ang;
   S.render();
   requestAnimationFrame(frame);
 }

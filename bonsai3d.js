@@ -193,6 +193,34 @@ const MAKERS = {
     speckle(g, w, h, [grey(80), grey(100), grey(86)], 1600, [2, 12], [2, 12], [0.15, 0.4]);
     speckle(g, w, h, [grey(55)], 120, [1, 2], [1, 2], [0.5, 0.9]);
   }),
+  glazeDrip: () => ctex(512, 512, (g, w, h) => { // 釉の流れ（上から下へ垂れる筋）
+    g.fillStyle = grey(86); g.fillRect(0, 0, w, h);
+    speckle(g, w, h, [grey(78), grey(94)], 2400, [3, 14], [3, 14], [0.12, 0.3]);
+    for (let i = 0; i < 140; i++) {
+      const x = rand(0, w), y0 = rand(-h * 0.2, h * 0.6), len = rand(40, 260), wd = rand(2, 9), l = rand(70, 98);
+      const gr = g.createLinearGradient(0, y0, 0, y0 + len); gr.addColorStop(0, `hsla(0,0%,${l}%,0)`); gr.addColorStop(0.3, `hsla(0,0%,${l}%,.5)`); gr.addColorStop(1, `hsla(0,0%,${l - 10}%,.7)`);
+      g.fillStyle = gr; wrapped(w, h, x - wd, y0, wd * 2, len + wd, (X, Y) => { g.beginPath(); g.roundRect(X, Y, wd, len, wd / 2); g.fill(); g.beginPath(); g.arc(X + wd / 2, Y + len, wd * 0.8, 0, TAU); g.fill(); });
+    }
+    speckle(g, w, h, [grey(50)], 160, [1, 2], [1, 2], [0.4, 0.8]); // 鉄粉
+  }),
+  crackle: () => ctex(512, 512, (g, w, h) => { // 貫入（釉の細かなひび）
+    g.fillStyle = grey(90); g.fillRect(0, 0, w, h);
+    speckle(g, w, h, [grey(84), grey(96)], 2000, [4, 16], [4, 16], [0.15, 0.3]);
+    for (let i = 0; i < 260; i++) {
+      let x = rand(0, w), y = rand(0, h), a = rand(0, TAU);
+      g.strokeStyle = `hsla(30,20%,${rand(30, 55)}%,${rand(0.25, 0.6)})`; g.lineWidth = rand(0.5, 1.4);
+      g.beginPath(); g.moveTo(x, y);
+      for (let k = 0; k < 6; k++) { a += rand(-0.7, 0.7); x += Math.cos(a) * rand(8, 26); y += Math.sin(a) * rand(8, 26); g.lineTo(x, y); }
+      g.stroke();
+    }
+  }),
+  namako: () => ctex(512, 512, (g, w, h) => { // なまこ釉風のまだら
+    g.fillStyle = grey(80); g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 260; i++) {
+      const x = rand(0, w), y = rand(0, h), r = rand(10, 50), l = rand(70, 100);
+      wrapped(w, h, x - r, y - r, r * 2, r * 3, (X, Y) => { const gr = g.createRadialGradient(X + r, Y + r, 1, X + r, Y + r * 1.4, r * 1.5); gr.addColorStop(0, `hsla(0,0%,${l}%,.55)`); gr.addColorStop(1, `hsla(0,0%,${l}%,0)`); g.fillStyle = gr; g.fillRect(X, Y, r * 2, r * 3); });
+    }
+  }),
   clay: () => ctex(256, 256, (g, w, h) => {
     g.fillStyle = grey(78); g.fillRect(0, 0, w, h);
     speckle(g, w, h, [grey(60), grey(92), grey(70), grey(100)], 6000, [1, 3], [1, 3], [0.3, 0.8]);
@@ -292,12 +320,46 @@ const MAKERS = {
 const TEX = {};
 const tex = name => TEX[name] || (TEX[name] = MAKERS[name]());
 
+// ---- 松の葉（樹種ごとに色付きで描く）----
+// 付け根は褐色の葉鞘、葉は根元が濃く先へ行くほど明るい。中心の芽（みどり）は淡い褐色
+function pineTex(h, s, l, five) {
+  return ctex(512, 512, (g, w, h2) => {
+    const H = h * 360, S = s * 100, L = l * 100, cx = 256, by = 508, top = 440;
+    g.lineCap = 'round';
+    const N = five ? 170 : 130;
+    for (let i = 0; i < N; i++) {
+      const t = Math.random(), sx = cx + rand(-3, 3), sy = by - (by - top) * t;
+      const side = Math.random() < 0.5 ? -1 : 1;
+      // 二本ずつ V 字に開く針葉が扇状に広がる
+      const a = -Math.PI / 2 + side * (0.08 + Math.pow(Math.random(), 0.9) * (five ? 0.95 : 0.8));
+      const len = (five ? rand(230, 330) : rand(300, 440)) * (1 - 0.25 * Math.abs(a + Math.PI / 2));
+      const bend = rand(-0.1, 0.1) + side * 0.06, ex = sx + Math.cos(a) * len, ey = sy + Math.sin(a) * len;
+      const shade = (i / N) * 12 - 6;
+      const gr = g.createLinearGradient(sx, sy, ex, ey);
+      gr.addColorStop(0, `hsl(${H + 10},${S * 0.6}%,${L * 0.5}%)`);
+      gr.addColorStop(0.35, `hsl(${H},${S}%,${L + shade * 0.6}%)`);
+      gr.addColorStop(0.85, `hsl(${H - 8},${S * 1.05}%,${L * 1.35 + shade}%)`);
+      gr.addColorStop(1, `hsl(${H - 20},${S * 0.55}%,${L * 1.65}%)`);
+      g.strokeStyle = gr; g.lineWidth = five ? rand(1.4, 2) : rand(1.8, 2.6);
+      g.beginPath(); g.moveTo(sx, sy);
+      g.quadraticCurveTo(sx + Math.cos(a + bend) * len * 0.5, sy + Math.sin(a + bend) * len * 0.5, ex, ey); g.stroke();
+    }
+    g.fillStyle = 'hsl(26,32%,24%)'; g.beginPath(); g.ellipse(cx, by - 30, 7, 34, 0, 0, TAU); g.fill(); // 葉鞘の付いた新梢
+    const bg = g.createLinearGradient(cx, top + 10, cx, top - 70); bg.addColorStop(0, 'hsl(30,30%,40%)'); bg.addColorStop(1, 'hsl(40,30%,78%)');
+    g.fillStyle = bg; g.beginPath(); g.ellipse(cx, top - 25, 7, 40, 0, 0, TAU); g.fill(); // 芽（みどり）
+  }, { clamp: true });
+}
+const PINE_MAT = {};
+function pineMat(key, sp) {
+  return PINE_MAT[key] || (PINE_MAT[key] = swayify(new THREE.MeshStandardMaterial({ map: pineTex(...sp.hsl, sp.card === 'needle5'), alphaTest: 0.45, roughness: 0.6, metalness: 0 })));
+}
+
 // ================= 樹種 =================
 // card: 葉カードの種類, cs: カードの大きさ, cd: 面積あたりのカード数, fill: 内側を埋める塊の割合
 export const SPECIES = {
-  kuromatsu: { bark: 'pine', card: 'needle', mode: 'tuft', cs: 0.1, cd: 720, fill: 0.5, hsl: [0.31, 0.45, 0.17] },
-  akamatsu: { bark: 'redpine', card: 'needle', mode: 'tuft', cs: 0.1, cd: 660, fill: 0.5, hsl: [0.27, 0.42, 0.22] },
-  goyo: { bark: 'pine', card: 'needle5', mode: 'tuft', cs: 0.09, cd: 820, fill: 0.55, hsl: [0.36, 0.28, 0.22] },
+  kuromatsu: { bark: 'pine', card: 'needle', mode: 'tuft', cs: 0.1, cd: 720, fill: 0.5, hsl: [0.3, 0.42, 0.24] },
+  akamatsu: { bark: 'redpine', card: 'needle', mode: 'tuft', cs: 0.1, cd: 660, fill: 0.5, hsl: [0.26, 0.4, 0.3] },
+  goyo: { bark: 'pine', card: 'needle5', mode: 'tuft', cs: 0.09, cd: 820, fill: 0.55, hsl: [0.38, 0.26, 0.3] },
   shimpaku: { bark: 'shimpaku', card: 'spray', mode: 'spray', cs: 0.085, cd: 1500, fill: 0.55, hsl: [0.25, 0.5, 0.2], jin: true },
   momiji: { bark: 'maple', card: 'maplecard', mode: 'leaf', cs: 0.075, cd: 900, fill: 0.15, colors: ['#c0271a', '#d8401c', '#e8661c', '#b81f1f', '#f0a028', '#d63a2a'], big: 1.12 },
   satsuki: { bark: 'smooth', card: 'rosette', mode: 'leaf', cs: 0.08, cd: 1100, fill: 0.5, hsl: [0.28, 0.55, 0.2], flowers: ['#ff5c9d', '#f7a1c4', '#ffffff', '#e8326c', '#ff8fb8'], big: 1.08 }
@@ -335,7 +397,7 @@ let GEO = null;
 function geos() {
   if (GEO) return GEO;
   const n = new THREE.Vector3(0, 0.75, 0.66).normalize();
-  const mat = (map) => new THREE.MeshStandardMaterial({ map, alphaTest: 0.45, roughness: 0.78, metalness: 0 });
+  const mat = (map) => swayify(new THREE.MeshStandardMaterial({ map, alphaTest: 0.45, roughness: 0.78, metalness: 0 }));
   GEO = {
     tuft: cardGeo([0, Math.PI / 3, -Math.PI / 3], 'bottom', [0, 1, 0]),
     spray: cardGeo([0], 'bottom', [n.x, n.y, n.z]),
@@ -367,6 +429,32 @@ function qFromZY(z, yHint) { // ローカル Z を z に、Y をおおむね yHi
   return new THREE.Quaternion().setFromRotationMatrix(_m.makeBasis(x, y, z));
 }
 const randDir = () => V(rand(-1, 1), rand(-1, 1), rand(-1, 1)).normalize();
+
+// ================= 回転に合わせた揺れ =================
+// 回すと葉や枝が遅れてしなり、細かく震える（頂点シェーダで木のローカル座標を回す）
+const SWAY = { uLag: { value: 0 }, uFlutter: { value: 0 }, uTime: { value: 0 } };
+function swayify(mat) {
+  mat.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, SWAY);
+    sh.vertexShader = 'uniform float uLag; uniform float uFlutter; uniform float uTime;\n' + sh.vertexShader.replace('#include <project_vertex>', `
+      vec4 ip = vec4(transformed, 1.0);
+      float ph = 0.0;
+      #ifdef USE_INSTANCING
+        ip = instanceMatrix * ip;
+        ph = dot(instanceMatrix[3].xyz, vec3(41.3, 17.9, 29.1));
+      #endif
+      float rr = length(ip.xz), hy = clamp(ip.y * 2.0, 0.0, 1.0);
+      float k = uLag * (0.25 + rr * 1.6) * hy * hy;
+      float cs = cos(-k), sn = sin(-k);
+      ip.xz = mat2(cs, sn, -sn, cs) * ip.xz;
+      float fl = uFlutter * hy * (0.4 + rr);
+      ip.xyz += vec3(sin(uTime * 11.0 + ph), 0.6 * sin(uTime * 8.3 + ph * 1.7), cos(uTime * 9.7 + ph * 0.7)) * fl * 0.01;
+      vec4 mvPosition = modelViewMatrix * ip;
+      gl_Position = projectionMatrix * mvPosition;`);
+  };
+  mat.customProgramCacheKey = () => 'sway';
+  return mat;
+}
 
 // ================= 幹・枝 =================
 function taperTube(pts, r0, r1, o = {}) {
@@ -406,12 +494,14 @@ function tube(T, pts, r0, r1, mat, o = {}) {
 function leafColor(sp, ao) {
   let c;
   if (sp.colors) { c = new THREE.Color(pick(sp.colors)); c.offsetHSL(rand(-0.015, 0.015), rand(-0.08, 0.04), rand(-0.05, 0.05)); }
+  else if (sp.mode === 'tuft') c = new THREE.Color().setHSL(rand(0.18, 0.3), rand(0.05, 0.2), rand(0.82, 0.95)); // 色はテクスチャ側
   else { const [h, s, l] = sp.hsl; c = new THREE.Color().setHSL(h + rand(-0.025, 0.025), s + rand(-0.07, 0.07), l + rand(-0.06, 0.06)); }
   return c.multiplyScalar(ao);
 }
 function addPad(T, c, dir, a, b, th) {
   const sp = T.sp, big = sp.big || 1;
   a *= big; b *= big;
+  c = c.clone(); c.y -= th * 0.3; // 幹・枝の先端を葉の塊の中に包み込む高さにする
   const perp = V(-dir.z, 0, dir.x);
   const area = Math.PI * a * b;
   // 棚は 2〜5 個の小さな塊（雲）の集まり
@@ -430,7 +520,7 @@ function addPad(T, c, dir, a, b, th) {
     const under = !inner && r > 0.6 && Math.random() < 0.16; // 棚の下面
     const p = c.clone().addScaledVector(dir, a * u).addScaledVector(perp, b * w);
     const hh = th * sb.h;
-    p.y += inner ? hh * dome * rand(-0.15, 0.55) : under ? -hh * dome * 0.3 : hh * dome * rand(0.62, 1.02);
+    p.y += inner ? hh * dome * rand(-0.3, 0.55) : under ? -hh * dome * 0.3 : hh * dome * rand(0.62, 1.02);
     const out = dir.clone().multiplyScalar(cu / a).addScaledVector(perp, cw / b).add(V(0, (under ? -0.6 : 1) * dome / hh * 0.9, 0)).normalize();
     const ao = inner ? rand(0.26, 0.4) : under ? rand(0.36, 0.48) : (0.55 + 0.45 * Math.min(1, dome * 0.55 + r * 0.45)) * (0.88 + 0.12 * sb.h);
     const s = sp.cs * rand(0.75, 1.25) * (inner ? 1.15 : 1);
@@ -470,7 +560,17 @@ function branch(T, curve, s, a, L, R0, o = {}) {
   tube(T, [sub, sub.clone().addScaledVector(sd, L * 0.2).addScaledVector(d, L * 0.15).add(V(0, 0.01, 0))], r * 0.4, 0.005, null, { tub: 6, rad: 5 });
   addPad(T, pts[3].clone().add(V(0, 0.025, 0)), d, L * 0.42 + 0.07, L * 0.32 + 0.07, o.th || 0.08);
 }
-function apex(T, top, a = 0.16, b = 0.14, th = 0.12) { addPad(T, top.clone().add(V(0, 0.03, 0)), dirOf(rand(0, TAU)), a, b, th); }
+function apex(T, top, a = 0.16, b = 0.14, th = 0.12) {
+  // 頂上：幹の先から小枝を何本か葉の中へ伸ばし、その上に葉を茂らせる（葉が浮いて見えないように）
+  const base = top.clone().add(V(0, -0.04, 0));
+  for (let i = 0; i < 4; i++) {
+    const d = dirOf(i / 4 * TAU + rand(-0.4, 0.4)), L = rand(0.45, 0.7);
+    const tip = top.clone().addScaledVector(d, a * L).add(V(0, rand(0.0, 0.04), 0));
+    tube(T, [base, base.clone().lerp(tip, 0.5).add(V(0, 0.02, 0)), tip], 0.011, 0.004, null, { tub: 8, rad: 5 });
+  }
+  tube(T, [base, top.clone().add(V(rand(-0.01, 0.01), th * 0.5, rand(-0.01, 0.01)))], 0.012, 0.004, null, { tub: 6, rad: 5 });
+  addPad(T, top.clone().add(V(0, 0.04, 0)), dirOf(rand(0, TAU)), a, b, th);
+}
 
 function roots(T, R0, bias = 0, scale = 1) {
   for (let i = 0; i < 9; i++) { // 八方根張り
@@ -596,14 +696,17 @@ const SECTIONS = {
   oct: th => { const N = 8, s = TAU / N, m = ((th % s) + s) % s - s / 2; return 0.85 * Math.cos(Math.PI / N) / Math.cos(m) + 0.15; },
   lobed: th => 1 - 0.07 * Math.pow(Math.abs(Math.sin(th * 3)), 0.6)
 };
-function potGeo(prof, sec, segs = 96) {
-  const pos = [], uv = [], idx = [], cols = segs + 1;
+function potGeo(prof, sec, segs = 96, colAt = null) {
+  const pos = [], uv = [], idx = [], col = [], cols = segs + 1;
   prof.forEach(([r, y], i) => {
+    const c = colAt && colAt(i, r, y);
     for (let k = 0; k <= segs; k++) {
       const th = k / segs * TAU, rr = r * sec(th);
       pos.push(Math.cos(th) * rr, y, Math.sin(th) * rr); uv.push(k / segs * 4, y * 4 + i * 0.01);
+      if (c) col.push(c.r, c.g, c.b);
     }
   });
+  if (colAt) var colAttr = new THREE.Float32BufferAttribute(col, 3);
   for (let i = 0; i < prof.length - 1; i++) for (let k = 0; k < segs; k++) {
     const a = i * cols + k, b = a + cols, c = b + 1, d = a + 1;
     idx.push(a, b, d, d, b, c);
@@ -611,35 +714,64 @@ function potGeo(prof, sec, segs = 96) {
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  if (colAt) g.setAttribute('color', colAttr);
   g.setIndex(idx); g.computeVertexNormals();
   return g;
 }
 function makePot(kind, glazed) {
   const g = new THREE.Group(), disp = [];
-  const color = pick(glazed ? POT_GLAZED : POT_UNGLAZED);
+  const color = new THREE.Color(pick(glazed ? POT_GLAZED : POT_UNGLAZED));
+  const clayC = new THREE.Color(pick(['#8a5a3c', '#6e4a36', '#9a7050', '#5a3f30']));
+  // 釉薬：流れ・貫入・まだらのどれか。白や青磁系は貫入が入りやすい
+  const light = color.getHSL({}).l > 0.5;
+  const gtex = light && Math.random() < 0.7 ? 'crackle' : pick(['glazeDrip', 'glazeDrip', 'namako']);
   const mat = glazed
-    ? new THREE.MeshPhysicalMaterial({ color, map: tex('glaze'), roughness: 0.28, clearcoat: 0.7, clearcoatRoughness: 0.15, metalness: 0, side: THREE.DoubleSide })
-    : new THREE.MeshStandardMaterial({ color, map: tex('clay'), bumpMap: tex('clay'), bumpScale: 0.6, roughness: 0.88, metalness: 0, side: THREE.DoubleSide });
+    ? new THREE.MeshPhysicalMaterial({ vertexColors: true, map: tex(gtex), normalMap: nmap(gtex, 1.2), normalScale: new THREE.Vector2(0.5, 0.5), roughness: rand(0.12, 0.3), clearcoat: 0.8, clearcoatRoughness: rand(0.05, 0.2), metalness: 0, side: THREE.DoubleSide })
+    : new THREE.MeshStandardMaterial({ vertexColors: true, map: tex('clay'), normalMap: nmap('clay', 2), normalScale: new THREE.Vector2(0.8, 0.8), roughness: 0.82, metalness: 0, side: THREE.DoubleSide });
+  const footMat = new THREE.MeshStandardMaterial({ color: glazed ? clayC : color.clone().multiplyScalar(0.85), map: tex('clay'), roughness: 0.9 }); // 足は釉を掛けない
   const soilMat = new THREE.MeshStandardMaterial({ map: tex('soil'), normalMap: nmap('soil', 5), normalScale: new THREE.Vector2(1.5, 1.5), roughness: 1 });
-  disp.push(mat, soilMat);
+  disp.push(mat, footMat, soilMat);
   const sec = SECTIONS[kind === 'tall' || kind === 'semi' ? pick(['hex', 'round', 'oct']) : pick(['round', 'round', 'hex', 'oct', 'lobed'])];
   const R = kind === 'tall' ? 0.23 : kind === 'semi' ? 0.26 : kind === 'small' ? 0.3 : rand(0.46, 0.52);
   const H = kind === 'tall' ? 0.52 : kind === 'semi' ? 0.3 : kind === 'small' ? 0.09 : rand(0.12, 0.16);
   const f = 0.03, bowl = kind === 'small' || (kind === 'basin' && Math.random() < 0.4);
-  const prof = bowl
-    ? [[0.001, f], [R * 0.6, f], [R * 0.72, f + 0.012], [R * 0.88, f + H * 0.35], [R * 0.98, H * 0.85], [R * 1.03, H], [R * 1.05, H + 0.008], [R * 0.99, H + 0.012], [R * 0.95, H], [R * 0.93, H - 0.05]]
-    : [[0.001, f], [R * 0.9, f], [R * 0.93, f + 0.008], [R * 0.95, f + 0.03], [R, H - 0.03], [R + 0.014, H - 0.016], [R + 0.016, H - 0.002], [R + 0.006, H + 0.004], [R - 0.012, H + 0.002], [R - 0.018, H - 0.04], [R - 0.022, H - 0.06]];
-  const body = new THREE.Mesh(potGeo(prof, sec), mat); body.castShadow = body.receiveShadow = true; g.add(body); disp.push(body.geometry);
+  // 縁の作り：外縁（外へ巻いた玉縁）・内縁（内へ折り返し）・切立（平らな縁）
+  const rim = pick(['outer', 'inner', 'plain']), band = !bowl && Math.random() < 0.45; // 帯（胴の上部の筋）
+  let prof;
+  if (bowl) prof = [[0.001, f], [R * 0.6, f], [R * 0.72, f + 0.012], [R * 0.88, f + H * 0.35], [R * 0.98, H * 0.85], [R * 1.03, H - 0.004], [R * 1.055, H + 0.004], [R * 1.045, H + 0.012], [R * 1.0, H + 0.014], [R * 0.96, H + 0.004], [R * 0.94, H - 0.05]];
+  else {
+    prof = [[0.001, f], [R * 0.9, f], [R * 0.93, f + 0.008], [R * 0.95, f + 0.03]];
+    if (band) prof.push([R * 0.985, H - 0.07], [R * 0.975, H - 0.062], [R * 0.99, H - 0.055]);
+    if (rim === 'outer') prof.push([R, H - 0.036], [R + 0.01, H - 0.03], [R + 0.024, H - 0.02], [R + 0.029, H - 0.008], [R + 0.024, H + 0.003], [R + 0.01, H + 0.007], [R - 0.008, H + 0.005], [R - 0.016, H - 0.004], [R - 0.02, H - 0.05]);
+    else if (rim === 'inner') prof.push([R, H - 0.02], [R + 0.004, H - 0.006], [R, H + 0.004], [R - 0.012, H + 0.008], [R - 0.03, H + 0.005], [R - 0.036, H - 0.004], [R - 0.03, H - 0.014], [R - 0.026, H - 0.05]);
+    else prof.push([R, H - 0.012], [R + 0.002, H - 0.003], [R - 0.004, H + 0.004], [R - 0.02, H + 0.004], [R - 0.026, H - 0.003], [R - 0.024, H - 0.05]);
+  }
+  // 輪ごとの色：底は土見せ、下ほど釉が溜まって濃く、縁の角は釉が薄く素地の色が透ける
+  const top = prof.reduce((m, p) => Math.max(m, p[1]), 0), rOut = prof.reduce((m, p) => Math.max(m, p[0]), 0);
+  const tmp = new THREE.Color();
+  const colAt = (i, r, y) => {
+    if (y < f + 0.006) return tmp.copy(glazed ? clayC : color).multiplyScalar(0.7).clone();
+    const t = (y - f) / (top - f), edge = Math.max(0, 1 - Math.abs(y - top) / 0.012) * (r > rOut - 0.035 ? 1 : 0.6);
+    const c = color.clone();
+    if (glazed) {
+      c.offsetHSL(0, 0.06 * (1 - t), -0.07 * (1 - t)); // 溜まり
+      c.lerp(clayC, edge * 0.55).offsetHSL(0, 0, edge * 0.05); // 釉切れ
+    } else {
+      c.multiplyScalar(0.85 + 0.15 * t).offsetHSL(0, 0, edge * 0.06); // 縁は手擦れで明るい
+    }
+    return c;
+  };
+  const body = new THREE.Mesh(potGeo(prof, sec, 96, colAt), mat); body.castShadow = body.receiveShadow = true; g.add(body); disp.push(body.geometry);
   // 足（3 か 4 本）
   const nf = pick([3, 4]), fr = R * (bowl ? 0.55 : 0.78), rot0 = rand(0, TAU);
   const fg = new THREE.CylinderGeometry(0.038, 0.05, f, 10); disp.push(fg);
   for (let i = 0; i < nf; i++) {
-    const a = rot0 + i / nf * TAU, m = new THREE.Mesh(fg, mat);
+    const a = rot0 + i / nf * TAU, m = new THREE.Mesh(fg, footMat);
     m.position.set(Math.cos(a) * fr * sec(a), f / 2, Math.sin(a) * fr * sec(a)); m.scale.set(1.3, 1, 0.9); m.rotation.y = -a;
     m.castShadow = true; g.add(m);
   }
   // 土と苔
-  const soilY = H - (bowl ? 0.03 : 0.018), sr = (bowl ? R * 0.96 : R - 0.016);
+  const soilY = H - (bowl ? 0.03 : 0.018), sr = (bowl ? R * 0.93 : rim === 'inner' ? R - 0.03 : R - 0.02);
   const shape = new THREE.Shape();
   for (let k = 0; k <= 96; k++) { const th = k / 96 * TAU, rr = sr * sec(th); k ? shape.lineTo(Math.cos(th) * rr, -Math.sin(th) * rr) : shape.moveTo(Math.cos(th) * rr, -Math.sin(th) * rr); }
   const sg = new THREE.ShapeGeometry(shape, 24); sg.rotateX(-Math.PI / 2);
@@ -690,8 +822,8 @@ export function buildBonsai(style, spKey) {
   const baseY = stand.H + pot.top - 0.02;
 
   const tree = new THREE.Group(); tree.position.y = baseY; content.add(tree);
-  const barkMat = new THREE.MeshStandardMaterial({ map: tex(sp.bark), normalMap: nmap(sp.bark, 4), normalScale: new THREE.Vector2(1.4, 1.4), roughness: 0.95, metalness: 0 });
-  const jinMat = new THREE.MeshStandardMaterial({ map: tex('jin'), normalMap: nmap('jin', 3), roughness: 0.6, metalness: 0 });
+  const barkMat = swayify(new THREE.MeshStandardMaterial({ map: tex(sp.bark), normalMap: nmap(sp.bark, 4), normalScale: new THREE.Vector2(1.4, 1.4), roughness: 0.95, metalness: 0 }));
+  const jinMat = swayify(new THREE.MeshStandardMaterial({ map: tex('jin'), normalMap: nmap('jin', 3), roughness: 0.6, metalness: 0 }));
   disp.push(barkMat, jinMat);
   const T = { tree, sp, items: [], flowers: [], fill: [], barkMat, jinMat, disp };
   BUILD[style](T);
@@ -706,7 +838,7 @@ export function buildBonsai(style, spKey) {
   };
   const geoFor = { tuft: G.tuft, spray: G.spray, leaf: G.leaf };
   const sets = [];
-  if (T.items.length) sets.push({ mesh: inst(geoFor[sp.mode], G.mats[sp.card], T.items), items: T.items });
+  if (T.items.length) sets.push({ mesh: inst(geoFor[sp.mode], sp.mode === 'tuft' ? pineMat(spKey, sp) : G.mats[sp.card], T.items), items: T.items });
   if (T.flowers.length) sets.push({ mesh: inst(G.leaf, G.mats.flower, T.flowers), items: T.flowers });
 
   // 画面に収めるための範囲（ローカル座標）
@@ -718,6 +850,7 @@ export function buildBonsai(style, spKey) {
 
   const brown = new THREE.Color('#7a4a22'), tmpC = new THREE.Color(), tmpP = new THREE.Vector3(), tmpQ = new THREE.Quaternion(), spinQ = new THREE.Quaternion(), tmpS = new THREE.Vector3();
   let falling = false;
+  const sw = { lag: 0, v: 0, fl: 0, t: 0 };
   return {
     content, style, spKey, bounds: { minY, maxY, R }, barkMat,
     startFall() {
@@ -750,6 +883,16 @@ export function buildBonsai(style, spKey) {
         s.mesh.instanceMatrix.needsUpdate = true; if (s.mesh.instanceColor) s.mesh.instanceColor.needsUpdate = true;
       }
     },
+    // w: 回転の角速度 (rad/s)。葉は遅れてしなり（ばね）、速く回すほど細かく震える
+    sway(w, dt) {
+      if (!(dt > 0)) return;
+      const target = Math.max(-0.12, Math.min(0.12, w * 0.012));
+      const acc = (target - sw.lag) * 90 - sw.v * 9;
+      sw.v += acc * dt; sw.lag += sw.v * dt;
+      sw.fl += (Math.min(1.5, Math.abs(w) * 0.12 + Math.abs(sw.v) * 1.5) - sw.fl) * Math.min(1, dt * 6);
+      sw.t += dt;
+      SWAY.uLag.value = sw.lag; SWAY.uFlutter.value = sw.fl; SWAY.uTime.value = sw.t;
+    },
     setBlush(b) { barkMat.emissive.setRGB(0.16 * b, 0.015 * b, 0.025 * b); },
     dispose() {
       for (const d of disp) d.dispose();
@@ -775,13 +918,73 @@ export function createScene(canvas) {
 
   // 光：右手の障子越しの柔らかな昼光＋室内の反射光
   scene.add(new THREE.HemisphereLight(0xfff2dc, 0x4a3420, 0.35));
-  const sun = new THREE.DirectionalLight(0xfff0d8, 2.6);
-  sun.position.set(2.8, 4.2, 3.2); sun.target.position.set(0, 0.6, 0);
-  sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
-  Object.assign(sun.shadow.camera, { left: -1.8, right: 1.8, top: 2.3, bottom: -1.3, near: 0.5, far: 12 });
-  sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.025;
+  const sun = new THREE.DirectionalLight(0xfff0d8, 0.9); // 正面からの控えめな拡散光（影なし）
+  sun.position.set(1.5, 4.2, 4.2); sun.target.position.set(0, 0.6, 0);
   scene.add(sun, sun.target);
-  const fillL = new THREE.DirectionalLight(0xc8d8ff, 0.35); fillL.position.set(-3, 2, 2); scene.add(fillL);
+  const fillL = new THREE.DirectionalLight(0xc8d8ff, 0.3); fillL.position.set(-3, 2, 2); scene.add(fillL);
+
+  // ---- 障子から差し込む光 ----
+  // 画面の右外にある障子越しの日差し。和紙で和らいだ格子の影を床の間に落とす
+  const cookie = ctex(512, 512, (g, w, h) => {
+    g.fillStyle = '#000'; g.fillRect(0, 0, w, h);
+    g.save(); g.beginPath(); g.ellipse(w / 2, h / 2, w * 0.47, h * 0.47, 0, 0, TAU); g.clip();
+    g.fillStyle = '#fff1dc'; g.fillRect(0, 0, w, h);
+    g.filter = 'blur(5px)'; g.fillStyle = 'rgba(40,28,18,.78)';
+    for (let i = 1; i < 5; i++) g.fillRect(i * w / 5 - 5, 0, 10, h);   // 縦の組子
+    for (let i = 1; i < 7; i++) g.fillRect(0, i * h / 7 - 4, w, 8);    // 横の組子
+    g.filter = 'none'; g.restore();
+    const gr = g.createRadialGradient(w / 2, h / 2, w * 0.2, w / 2, h / 2, w * 0.5); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.9)');
+    g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  }, { clamp: true });
+  const shojiL = new THREE.SpotLight(0xffe2b8, 16, 0, 0.42, 0.45, 0);
+  shojiL.position.set(4.4, 2.5, 1.0); shojiL.target.position.set(-0.7, 0.45, -1.7);
+  shojiL.map = cookie;
+  shojiL.castShadow = true; shojiL.shadow.mapSize.set(2048, 2048);
+  shojiL.shadow.camera.near = 1.5; shojiL.shadow.camera.far = 12; shojiL.shadow.bias = -0.0003; shojiL.shadow.normalBias = 0.02; shojiL.shadow.radius = 4;
+  scene.add(shojiL, shojiL.target);
+  // 光の筋（ごく淡い加算の帯）と、光の中を漂う埃
+  const beamDir = shojiL.target.position.clone().sub(shojiL.position).normalize();
+  const shaftT = ctex(256, 64, (g, w, h) => {
+    const gx = g.createLinearGradient(0, 0, w, 0); gx.addColorStop(0, 'rgba(255,255,255,0)'); gx.addColorStop(0.2, 'rgba(255,255,255,1)'); gx.addColorStop(0.65, 'rgba(255,255,255,.6)'); gx.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = gx; g.fillRect(0, 0, w, h);
+    g.globalCompositeOperation = 'destination-in';
+    const gy = g.createLinearGradient(0, 0, 0, h); gy.addColorStop(0, 'rgba(0,0,0,0)'); gy.addColorStop(0.5, 'rgba(0,0,0,1)'); gy.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = gy; g.fillRect(0, 0, w, h);
+  }, { clamp: true });
+  const shafts = new THREE.Group(); scene.add(shafts);
+  {
+    const toCam = V(0, 0.5, 1).normalize(), nrm = toCam.clone().addScaledVector(beamDir, -toCam.dot(beamDir)).normalize();
+    const yAx = new THREE.Vector3().crossVectors(nrm, beamDir).normalize();
+    const basis = new THREE.Matrix4().makeBasis(beamDir, yAx, nrm);
+    for (let i = 0; i < 7; i++) {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(6.2, rand(0.18, 0.5)), new THREE.MeshBasicMaterial({
+        map: shaftT, color: 0xffe2b0, transparent: true, opacity: rand(0.05, 0.1), blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false
+      }));
+      m.quaternion.setFromRotationMatrix(basis);
+      m.position.copy(shojiL.position).addScaledVector(beamDir, 3.1).addScaledVector(yAx, rand(-0.5, 0.5)).addScaledVector(nrm, rand(-0.4, 0.2));
+      m.renderOrder = 2; shafts.add(m);
+    }
+  }
+  const dustN = 260, dustPos = new Float32Array(dustN * 3), dustSeed = [];
+  for (let i = 0; i < dustN; i++) dustSeed.push({ t: rand(0.25, 0.95), a: rand(-0.55, 0.55), b: rand(-0.45, 0.45), ph: rand(0, TAU), sp: rand(0.02, 0.06) });
+  const dustGeo = new THREE.BufferGeometry(); dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
+  const dustT = ctex(64, 64, (g) => { const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.35, 'rgba(255,255,255,.5)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); }, { clamp: true });
+  const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({ map: dustT, color: 0xffe9c8, size: 0.018, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false }));
+  dust.frustumCulled = false; dust.renderOrder = 3; scene.add(dust);
+  const bY = new THREE.Vector3().crossVectors(beamDir, UP).normalize(), bZ = new THREE.Vector3().crossVectors(bY, beamDir).normalize();
+  const beamLen = shojiL.position.distanceTo(shojiL.target.position) * 1.15, dv = new THREE.Vector3();
+  function updateDust(time) {
+    for (let i = 0; i < dustN; i++) {
+      const d = dustSeed[i], t = d.t + Math.sin(time * d.sp + d.ph) * 0.03, R = 0.15 + t * 0.9;
+      dv.copy(shojiL.position).addScaledVector(beamDir, t * beamLen)
+        .addScaledVector(bY, (d.a + Math.sin(time * 0.13 + d.ph) * 0.05) * R)
+        .addScaledVector(bZ, (d.b + Math.cos(time * 0.11 + d.ph * 1.7) * 0.05) * R);
+      dv.y += Math.sin(time * 0.07 + d.ph) * 0.06;
+      dustPos[i * 3] = dv.x; dustPos[i * 3 + 1] = dv.y; dustPos[i * 3 + 2] = dv.z;
+    }
+    dustGeo.attributes.position.needsUpdate = true;
+  }
+  updateDust(0);
   const glow = new THREE.PointLight(0xffe6c0, 3, 6, 1.6); glow.position.set(2.4, 1.2, -1.8); scene.add(glow);
 
   const FL = -0.32; // 畳の高さ
@@ -826,7 +1029,7 @@ export function createScene(canvas) {
   const shojiT = tex('shoji');
   plane(2.6, 4, std({ map: plasterT, roughness: 1 }), AX1 + 1.45, FH + 2, -2.6);
   box(2.4, 0.06, 0.45, new THREE.MeshPhysicalMaterial({ map: keyakiT, roughness: 0.3, clearcoat: 0.5 }), AX1 + 1.45, FL + 0.75, -2.38);
-  const shoji = plane(2.2, 1.35, new THREE.MeshStandardMaterial({ map: shojiT, emissive: '#ffe9c4', emissiveMap: shojiT, emissiveIntensity: 0.9, roughness: 1 }), AX1 + 1.45, FL + 1.48, -2.58);
+  const shoji = plane(2.2, 1.35, new THREE.MeshStandardMaterial({ map: shojiT, emissive: '#ffe9c4', emissiveMap: shojiT, emissiveIntensity: 1.25, roughness: 1 }), AX1 + 1.45, FL + 1.48, -2.58);
   shoji.receiveShadow = false;
 
   // コンベア（白木のローラー）
@@ -912,6 +1115,11 @@ export function createScene(canvas) {
     post = { rt, mat, pScene, pCam: new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), on: true, times: [], last: 0 };
   } catch (e) { post = null; }
 
+  // 室内の環境光を少し抑えて、障子からの光を際立たせる
+  const envK = 0.5;
+  const damp = o => { const ms = Array.isArray(o.material) ? o.material : o.material ? [o.material] : []; for (const m of ms) if ('envMapIntensity' in m) m.envMapIntensity = envK; };
+  scene.traverse(damp);
+
   const cam = { y: 0.6, dist: 4 };
   const EL = 0.14;
   let current = null;
@@ -940,7 +1148,7 @@ export function createScene(canvas) {
     },
     setBonsai(b) {
       if (current) { spin.remove(current.content); current.dispose(); }
-      current = b; if (b) spin.add(b.content);
+      current = b; if (b) { b.content.traverse(damp); spin.add(b.content); }
     },
     get bonsai() { return current; },
     frameTarget(w, h) { return current ? fit(current.bounds, w, h) : { y: 0.6, dist: 4 }; },
@@ -951,6 +1159,7 @@ export function createScene(canvas) {
     },
     snapCamera(target) { cam.y = target.y; cam.dist = target.dist; this.updateCamera(target, 1); },
     render() {
+      updateDust(performance.now() / 1000);
       if (!post || !post.on) { renderer.render(scene, camera); return; }
       const u = post.mat.uniforms;
       u.uFocus.value = cam.dist; u.uRange.value = current ? current.bounds.R * 0.9 : 0.6;
