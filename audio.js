@@ -1,8 +1,8 @@
-// WebAudio で和楽器風の BGM と効果音をその場で合成する（音源ファイル不要）
-// 都節音階 E F A B C を基調に、太鼓・三味線・拍子木・篠笛・鉦・銅鑼を鳴らす。
+// WebAudio で和の BGM と効果音をその場で合成する（音源ファイル不要）
+// 琴のつま弾き・笙のような和音の持続音・篠笛・木魚のような拍・りん（鈴）で、静かで上品な構成にする。
 
-const SCALE = [0, 1, 5, 7, 8]; // 都節音階（半音）
-const BASE = 164.81;           // E3
+const SCALE = [0, 2, 3, 7, 8]; // 平調子（琴の音階）
+const BASE = 146.83;           // D3
 const hz = (deg, oct = 0) => {
   const o = Math.floor(deg / 5) + oct, d = ((deg % 5) + 5) % 5;
   return BASE * Math.pow(2, o + SCALE[d] / 12);
@@ -22,18 +22,18 @@ export class Sound {
     try { this.ac = new AC(); } catch (e) { return false; }
     const ac = this.ac;
     this.master = ac.createGain();
-    this.master.gain.value = this.muted ? 0 : 0.8;
+    this.master.gain.value = this.muted ? 0 : 0.85;
     const comp = ac.createDynamicsCompressor();
-    comp.threshold.value = -14; comp.ratio.value = 4;
+    comp.threshold.value = -16; comp.ratio.value = 3;
     this.master.connect(comp).connect(ac.destination);
-    this.bgm = ac.createGain(); this.bgm.gain.value = 0.55; this.bgm.connect(this.master);
-    this.sfx = ac.createGain(); this.sfx.gain.value = 0.9; this.sfx.connect(this.master);
-    // 簡易リバーブ（ディレイの重ね合わせ）
-    this.rev = ac.createGain(); this.rev.gain.value = 0.22;
-    [0.07, 0.113, 0.161].forEach((dt, i) => {
+    this.bgm = ac.createGain(); this.bgm.gain.value = 0.6; this.bgm.connect(this.master);
+    this.sfx = ac.createGain(); this.sfx.gain.value = 0.85; this.sfx.connect(this.master);
+    // 広い残響（畳の間の余韻）
+    this.rev = ac.createGain(); this.rev.gain.value = 0.32;
+    [0.083, 0.127, 0.191, 0.263].forEach((dt, i) => {
       const d = ac.createDelay(1); d.delayTime.value = dt;
-      const fb = ac.createGain(); fb.gain.value = 0.38 - i * 0.06;
-      const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2600;
+      const fb = ac.createGain(); fb.gain.value = 0.5 - i * 0.07;
+      const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2200;
       this.rev.connect(d); d.connect(lp).connect(fb).connect(d); lp.connect(this.master);
     });
     const len = ac.sampleRate * 1.5;
@@ -47,7 +47,7 @@ export class Sound {
 
   setMuted(m) {
     this.muted = m;
-    if (this.ac) this.master.gain.setTargetAtTime(m ? 0 : 0.8, this.ac.currentTime, 0.03);
+    if (this.ac) this.master.gain.setTargetAtTime(m ? 0 : 0.85, this.ac.currentTime, 0.03);
   }
 
   // ---------- 基本部品 ----------
@@ -56,12 +56,14 @@ export class Sound {
     g.gain.exponentialRampToValueAtTime(Math.max(peak, 0.0002), t + a);
     g.gain.exponentialRampToValueAtTime(0.0001, t + a + d);
   }
-  _osc(type, f, t, dur, bus, peak, a = 0.005, f2 = null, bendT = 0.2) {
+  _osc(type, f, t, dur, bus, peak, a = 0.005, f2 = null, bendT = 0.2, send = 0) {
     const ac = this.ac, o = ac.createOscillator(), g = ac.createGain();
     o.type = type; o.frequency.setValueAtTime(f, t);
     if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + bendT);
     this._env(g, t, a, peak, dur);
-    o.connect(g).connect(bus); o.start(t); o.stop(t + a + dur + 0.05);
+    o.connect(g).connect(bus);
+    if (send) { const s = ac.createGain(); s.gain.value = send; g.connect(s).connect(this.rev); }
+    o.start(t); o.stop(t + a + dur + 0.05);
     return g;
   }
   _noise(t, dur, bus, peak, type = 'bandpass', freq = 1000, q = 1, f2 = null) {
@@ -70,160 +72,138 @@ export class Sound {
     if (f2) f.frequency.exponentialRampToValueAtTime(f2, t + dur);
     this._env(g, t, 0.004, peak, dur);
     s.connect(f).connect(g).connect(bus); s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.05);
-    return g;
   }
 
   // ---------- 楽器 ----------
-  taiko(t, v = 1, bus = this.bgm) {
-    this._osc('sine', 150, t, 0.5 * v + 0.1, bus, 0.95 * v, 0.004, 48, 0.3);
-    this._osc('triangle', 95, t, 0.25, bus, 0.3 * v, 0.004, 60, 0.2);
-    this._noise(t, 0.09, bus, 0.45 * v, 'lowpass', 380);
+  koto(t, f, v = 1, bus = this.bgm) { // 琴：柔らかい撥音と長い余韻
+    const ac = this.ac, g = ac.createGain(), lp = ac.createBiquadFilter();
+    lp.type = 'lowpass'; lp.frequency.setValueAtTime(3800, t); lp.frequency.exponentialRampToValueAtTime(1200, t + 0.6);
+    this._env(g, t, 0.003, 0.2 * v, 1.5);
+    [[1, 'triangle', 1], [2, 'sine', 0.35], [3, 'sine', 0.12]].forEach(([m, type, a]) => {
+      const o = ac.createOscillator(), og = ac.createGain();
+      o.type = type; o.frequency.setValueAtTime(f * m * 1.008, t); o.frequency.exponentialRampToValueAtTime(f * m, t + 0.05);
+      og.gain.value = a; o.connect(og).connect(lp); o.start(t); o.stop(t + 1.7);
+    });
+    lp.connect(g); g.connect(bus);
+    const s = ac.createGain(); s.gain.value = 0.7; g.connect(s).connect(this.rev);
+    this._noise(t, 0.015, bus, 0.05 * v, 'bandpass', 3000, 2);
   }
-  ka(t, v = 1, bus = this.bgm) {
-    this._noise(t, 0.04, bus, 0.45 * v, 'bandpass', 1900, 2);
-    this._osc('triangle', 1250, t, 0.03, bus, 0.25 * v);
+  sho(t, freqs, dur, v = 1) { // 笙のような静かな和音
+    const ac = this.ac, g = ac.createGain(), lp = ac.createBiquadFilter();
+    lp.type = 'lowpass'; lp.frequency.value = 1800;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.05 * v, t + Math.min(0.8, dur * 0.3));
+    g.gain.setValueAtTime(0.05 * v, t + dur * 0.75); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    freqs.forEach(f => [0.997, 1.003].forEach(dt => {
+      const o = ac.createOscillator(); o.type = 'sine'; o.frequency.value = f * dt; o.connect(lp); o.start(t); o.stop(t + dur + 0.05);
+    }));
+    lp.connect(g); g.connect(this.bgm); const s = ac.createGain(); s.gain.value = 0.6; g.connect(s).connect(this.rev);
   }
-  hyoshigi(t, v = 1, bus = this.bgm) {
-    this._osc('sine', 2150, t, 0.1, bus, 0.5 * v);
-    this._osc('sine', 3290, t, 0.07, bus, 0.25 * v);
-    this._noise(t, 0.015, bus, 0.3 * v, 'highpass', 3000);
-    const g = this._osc('sine', 2150, t, 0.12, this.rev, 0.2 * v);
-    return g;
-  }
-  shami(t, f, v = 1, bus = this.bgm) {
-    const ac = this.ac, o = ac.createOscillator(), o2 = ac.createOscillator();
-    const lp = ac.createBiquadFilter(), g = ac.createGain();
-    o.type = 'sawtooth'; o2.type = 'square';
-    o.frequency.setValueAtTime(f * 1.025, t); o.frequency.exponentialRampToValueAtTime(f, t + 0.03);
-    o2.frequency.setValueAtTime(f * 1.004, t);
-    const g2 = ac.createGain(); g2.gain.value = 0.25;
-    lp.type = 'lowpass'; lp.Q.value = 7;
-    lp.frequency.setValueAtTime(4200, t); lp.frequency.exponentialRampToValueAtTime(700, t + 0.18);
-    this._env(g, t, 0.002, 0.28 * v, 0.32);
-    o.connect(lp); o2.connect(g2).connect(lp); lp.connect(g); g.connect(bus); g.connect(this.rev);
-    o.start(t); o2.start(t); o.stop(t + 0.4); o2.stop(t + 0.4);
-    this._noise(t, 0.012, bus, 0.18 * v, 'highpass', 2500); // 撥の当たり
-  }
-  bass(t, f, v = 1) { this._osc('triangle', f, t, 0.32, this.bgm, 0.42 * v, 0.006); }
-  chappa(t, v = 1) { this._noise(t, 0.13, this.bgm, 0.12 * v, 'highpass', 6500); }
-  flute(t, f, dur, v = 1, bus = this.bgm) {
+  flute(t, f, dur, v = 1, bus = this.bgm) { // 篠笛
     const ac = this.ac, o = ac.createOscillator(), g = ac.createGain();
     const lfo = ac.createOscillator(), lg = ac.createGain();
-    o.type = 'sine'; o.frequency.setValueAtTime(f * 0.97, t); o.frequency.linearRampToValueAtTime(f, t + 0.06);
-    lfo.frequency.value = 5.5; lg.gain.setValueAtTime(0, t); lg.gain.linearRampToValueAtTime(f * 0.012, t + dur * 0.6);
+    o.type = 'sine'; o.frequency.setValueAtTime(f * 0.97, t); o.frequency.linearRampToValueAtTime(f, t + 0.08);
+    lfo.frequency.value = 5; lg.gain.setValueAtTime(0, t); lg.gain.linearRampToValueAtTime(f * 0.01, t + dur * 0.7);
     lfo.connect(lg).connect(o.frequency);
-    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.22 * v, t + 0.07);
-    g.gain.setValueAtTime(0.22 * v, t + dur); g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.25);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.13 * v, t + 0.12);
+    g.gain.setValueAtTime(0.13 * v, t + dur); g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.4);
     o.connect(g); g.connect(bus); g.connect(this.rev);
-    o.start(t); lfo.start(t); o.stop(t + dur + 0.3); lfo.stop(t + dur + 0.3);
-    this._noise(t, dur * 0.6, bus, 0.03 * v, 'bandpass', f * 2, 3);
+    o.start(t); lfo.start(t); o.stop(t + dur + 0.45); lfo.stop(t + dur + 0.45);
+    this._noise(t, dur * 0.5, bus, 0.015 * v, 'bandpass', f * 2, 3);
   }
-  bell(t, f = 1320, v = 1, bus = this.sfx) {
-    [[1, 0.5, 1.6], [2.76, 0.25, 0.9], [5.4, 0.12, 0.5], [8.93, 0.06, 0.3]].forEach(([m, a, d]) => {
-      this._osc('sine', f * m, t, d, bus, a * v, 0.002);
-      this._osc('sine', f * m, t, d, this.rev, a * v * 0.5, 0.002);
+  wood(t, v = 1, bus = this.bgm) { // 拍を刻む木の「コン」
+    this._osc('sine', 820, t, 0.09, bus, 0.22 * v, 0.002, 640, 0.05, 0.4);
+    this._osc('sine', 1640, t, 0.03, bus, 0.05 * v, 0.002);
+  }
+  drum(t, v = 1, bus = this.bgm) { // 遠くの大太鼓（控えめ）
+    this._osc('sine', 95, t, 0.7, bus, 0.32 * v, 0.006, 48, 0.4, 0.3);
+    this._noise(t, 0.06, bus, 0.05 * v, 'lowpass', 300);
+  }
+  rin(t, f = 1760, v = 1, bus = this.sfx) { // りん（澄んだ鈴）
+    [[1, 0.35, 2.2], [2.71, 0.12, 1.2], [5.18, 0.05, 0.6]].forEach(([m, a, d]) => {
+      this._osc('sine', f * m, t, d, bus, a * v, 0.002, null, 0, 0.8);
     });
   }
   gong(t, v = 1, bus = this.sfx) {
-    [[68, 0.6, 3.2], [97, 0.35, 2.6], [131, 0.25, 2.2], [187, 0.15, 1.6], [262, 0.08, 1.2]].forEach(([f, a, d]) => {
-      this._osc('sine', f * 1.02, t, d, bus, a * v, 0.02, f, 1.5);
+    [[68, 0.4, 3.2], [97, 0.22, 2.6], [131, 0.15, 2.2], [187, 0.08, 1.6]].forEach(([f, a, d]) => {
+      this._osc('sine', f * 1.02, t, d, bus, a * v, 0.03, f, 1.5, 0.6);
     });
-    this._noise(t, 1.2, bus, 0.18 * v, 'lowpass', 900, 1, 200);
-    this._noise(t, 1.5, this.rev, 0.12 * v, 'bandpass', 500);
-  }
-  pon(t, v = 1, bus = this.sfx) { // 小鼓「ポン」
-    this._osc('sine', 560, t, 0.35, bus, 0.6 * v, 0.003, 410, 0.12);
-    this._osc('triangle', 840, t, 0.08, bus, 0.15 * v);
-    this._osc('sine', 560, t, 0.4, this.rev, 0.25 * v, 0.003, 410, 0.12);
   }
 
   // ---------- 効果音 ----------
-  sfxGrab() { if (!this.ac) return; const t = this.now; this._osc('sine', 720, t, 0.06, this.sfx, 0.5); this._noise(t, 0.02, this.sfx, 0.3, 'bandpass', 1500, 3); }
-  sfxWhoosh(v) { if (!this.ac) return; const t = this.now; this._noise(t, 0.28, this.sfx, Math.min(0.5, 0.1 + v * 0.06), 'bandpass', 380, 2.5, 2200); }
-  sfxTick() { if (!this.ac) return; this._osc('sine', 1800, this.now, 0.02, this.sfx, 0.05); }
+  sfxGrab() { if (!this.ac) return; const t = this.now; this._osc('sine', 600, t, 0.05, this.sfx, 0.18, 0.002); }
+  sfxWhoosh(v) { if (!this.ac) return; this._noise(this.now, 0.3, this.sfx, Math.min(0.25, 0.05 + v * 0.03), 'bandpass', 380, 2, 1800); }
   sfxGod() {
     if (!this.ac) return; const t = this.now;
-    this.gong(t, 0.8); this.pon(t + 0.02, 1);
-    [0, 2, 4, 5, 7].forEach((d, i) => this.bell(t + 0.08 + i * 0.07, hz(d, 2), 0.7));
-    this.flute(t + 0.45, hz(7, 1), 1.0, 1, this.sfx);
+    this.rin(t, 1760, 1); this.rin(t + 0.12, 2637, 0.7);
+    [0, 2, 3, 4, 5, 7].forEach((d, i) => this.koto(t + 0.05 + i * 0.07, hz(d, 1), 0.9, this.sfx));
+    this.flute(t + 0.5, hz(7, 1), 1.0, 0.9, this.sfx);
   }
-  sfxPerfect() {
-    if (!this.ac) return; const t = this.now;
-    this.pon(t, 1); this.bell(t + 0.04, 1318, 0.9); this.bell(t + 0.16, 1760, 0.7);
-  }
-  sfxGood() { if (!this.ac) return; const t = this.now; this.pon(t, 0.8); this.bell(t + 0.05, 988, 0.5); }
+  sfxPerfect() { if (!this.ac) return; const t = this.now; this.rin(t, 1760, 0.9); this.koto(t + 0.03, hz(5, 1), 0.8, this.sfx); this.koto(t + 0.13, hz(7, 1), 0.7, this.sfx); }
+  sfxGood() { if (!this.ac) return; const t = this.now; this.rin(t, 1318, 0.6); this.koto(t + 0.03, hz(4, 1), 0.6, this.sfx); }
   sfxBad() {
     if (!this.ac) return; const t = this.now;
-    const ac = this.ac, o = ac.createOscillator(), g = ac.createGain(), lfo = ac.createOscillator(), lg = ac.createGain();
-    o.type = 'triangle'; o.frequency.setValueAtTime(880, t); o.frequency.exponentialRampToValueAtTime(140, t + 0.9);
-    lfo.frequency.value = 11; lg.gain.value = 40; lfo.connect(lg).connect(o.frequency);
-    this._env(g, t, 0.01, 0.4, 0.95); o.connect(g).connect(this.sfx);
-    o.start(t); lfo.start(t); o.stop(t + 1.1); lfo.stop(t + 1.1);
-    this.taiko(t, 0.6, this.sfx);
-    this._noise(t + 0.15, 1.3, this.sfx, 0.16, 'bandpass', 4200, 0.7); // 落葉のざわざわ
+    [7, 5, 4, 3, 1, 0].forEach((d, i) => this.koto(t + i * 0.06, hz(d, 1), 0.7, this.sfx)); // 琴のすべり落ち
+    this._noise(t + 0.15, 1.3, this.sfx, 0.08, 'bandpass', 4200, 0.7); // 落葉の音
   }
-  sfxBonus() { if (!this.ac) return; const t = this.now; [0, 2, 4, 7].forEach((d, i) => this.bell(t + i * 0.06, hz(d, 2), 0.5)); }
-  sfxBoss(t) { if (!this.ac) return; t = t || this.now; this.gong(t, 1); for (let i = 0; i < 8; i++) this.taiko(t + i * 0.06, 0.4 + i * 0.07, this.sfx); }
-  sfxStart() { if (!this.ac) return; const t = this.now; this.hyoshigi(t, 1, this.sfx); this.hyoshigi(t + 0.32, 1, this.sfx); this.pon(t + 0.6, 0.8); }
+  sfxBonus() { if (!this.ac) return; const t = this.now; [0, 2, 4, 7].forEach((d, i) => this.rin(t + i * 0.08, hz(d, 3), 0.4)); }
+  sfxBoss(t) { if (!this.ac) return; t = t || this.now; this.gong(t, 0.9); this.drum(t, 0.8, this.sfx); this.drum(t + 0.45, 0.6, this.sfx); }
+  sfxStart() { if (!this.ac) return; const t = this.now; this.wood(t, 1, this.sfx); this.wood(t + 0.35, 1, this.sfx); this.rin(t + 0.7, 1760, 0.7); }
   sfxGameOver() {
     if (!this.ac) return; const t = this.now;
-    this.gong(t, 0.7);
-    [7, 5, 4, 2, 1, 0].forEach((d, i) => this.flute(t + 0.3 + i * 0.32, hz(d, 1), 0.3, 0.8, this.sfx));
+    this.rin(t, 1318, 0.6);
+    [7, 5, 4, 3, 2, 0].forEach((d, i) => this.flute(t + 0.3 + i * 0.4, hz(d, 1), 0.35, 0.8, this.sfx));
   }
 
   // ---------- BGM シーケンサ ----------
-  // round: { bl(拍長), P(制限拍数), level, boss, rnd(乱数シード) }
+  // round: { bl(拍長), P(制限拍数), n, boss }
   // idx: ラウンド内の 16 分音符番号（-4 から始まる）
-  newMotif(level, boss) {
+  newMotif(n, boss) {
     const m = [];
-    const dens = boss ? 0.8 : Math.min(0.75, 0.42 + level * 0.025);
+    const dens = boss ? 0.6 : Math.min(0.55, 0.3 + n * 0.02);
     let deg = 5;
-    for (let i = 0; i < 16; i++) {
-      const strong = i % 4 === 0;
-      if (strong || Math.random() < dens * (i % 2 ? 0.7 : 1)) {
-        deg += [-2, -1, -1, 1, 1, 2, 0][Math.floor(Math.random() * 7)];
-        deg = Math.max(2, Math.min(11, deg));
+    for (let i = 0; i < 8; i++) { // 8 分音符 8 つ（2 拍 × 2）
+      if (i === 0 || Math.random() < dens) {
+        deg += [-2, -1, -1, 1, 1, 2][Math.floor(Math.random() * 6)];
+        deg = Math.max(2, Math.min(10, deg));
         m.push(deg);
       } else m.push(null);
     }
-    m[0] = 5; m[8] = boss ? 6 : 7; // 主音と属音で骨格を作る
+    m[0] = 5;
     this.motif = m;
   }
 
   step(round, idx, t) {
     if (!this.ac) return;
-    const s = ((idx % 16) + 16) % 16, beat = Math.floor(idx / 4), sub = ((idx % 4) + 4) % 4;
-    const P = round.P, lv = round.level, boss = round.boss;
-    if (!this.motif) this.newMotif(lv, boss);
+    const beat = Math.floor(idx / 4), sub = ((idx % 4) + 4) % 4;
+    const P = round.P, boss = round.boss;
+    if (!this.motif) this.newMotif(round.n, boss);
 
-    if (idx < 0) { // 搬入：拍子木で合図
-      if (sub === 0) this.hyoshigi(t, beat === -1 ? 1 : 0.6);
-      if (idx === -2) this.hyoshigi(t, 0.8);
-      if (idx === -4 && boss) this.sfxBoss(t);
+    if (idx < 0) { // 搬入：静かな合図
+      if (idx === -4) { this.wood(t, 0.7); if (boss) this.sfxBoss(t); }
       return;
     }
-    if (idx < P * 4) { // 制限時間中：攻めのリズム
-      const last = beat === P - 1;
-      if (sub === 0) this.taiko(t, beat === 0 ? 1 : 0.75);
-      if (last && sub > 0) this.taiko(t, 0.35 + sub * 0.12); // 最後の拍はロール
-      if (sub === 2) this.ka(t, 0.7);
-      if (lv >= 5 && sub === 3) this.ka(t, 0.4);
-      if (lv >= 8 || boss) { if (sub % 2 === 1) this.chappa(t, 0.8); }
-      const n = this.motif[s];
-      if (n != null) this.shami(t, hz(n), sub === 0 ? 1 : 0.75);
-      if (lv >= 3 && sub === 0) this.bass(t, hz(beat % 2 ? 3 : 0, -1));
+    if (idx < P * 4) { // 制限時間中
+      if (idx === 0) {
+        const root = boss ? [hz(0, -1), hz(3, -1), hz(5, 0)] : [hz(0, 0), hz(2, 0), hz(4, 0), hz(5, 0)];
+        this.sho(t, root, P * round.bl + 0.4, boss ? 1.3 : 1);
+        this.drum(t, 0.8);
+      }
+      if (sub === 0) this.wood(t, beat === 0 ? 1 : 0.75);
+      if (sub % 2 === 0) {
+        const n = this.motif[(idx / 2) % 8];
+        if (n != null) this.koto(t, hz(n), sub === 0 ? 0.9 : 0.65);
+      }
+      if (boss && sub % 2 === 1 && Math.random() < 0.5) this.koto(t, hz(this.motif[0] + 5), 0.35); // ボス：細かいトレモロで緊張感
+      if (sub === 0 && beat % 2 === 0) this.koto(t, hz(0, -1), 0.6);
       return;
     }
-    if (idx === P * 4) { // 判定の一打
-      this.taiko(t, 1.15); this.ka(t, 1);
+    if (idx === P * 4) { // 判定の瞬間
+      this.drum(t, 1); this.rin(t, 1760, 0.6, this.bgm);
       return;
     }
-    // 判定後〜搬出：少し落ち着いた合いの手
+    // 判定後：余韻
     const after = idx - P * 4;
-    if (sub === 0 && after % 8 === 4) this.taiko(t, 0.5);
-    if (sub === 2) this.ka(t, 0.35);
-    const n = this.motif[(s + 8) % 16];
-    if (n != null && after % 2 === 0) this.shami(t, hz(n, 1), 0.5);
-    if (after === 4 && round.grade && round.grade <= 2) this.flute(t, hz(round.grade === 1 ? 9 : 7, 1), round.bl * 1.6, 0.8);
+    if (after % 4 === 2 && after < 10) { const n = this.motif[(after / 2 + 3) % 8]; if (n != null) this.koto(t, hz(n, 1), 0.45); }
+    if (after === 4 && round.grade && round.grade <= 2) this.flute(t, hz(round.grade === 1 ? 9 : 7, 1), round.bl * 1.6, 0.7);
   }
 }
