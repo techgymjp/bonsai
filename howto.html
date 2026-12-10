@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>遊び方 | 盆栽 俺の正面を見ろ</title>
+<meta name="description" content="盆栽 俺の正面を見ろ の遊び方。正面の見極め方、判定、ボス戦の解説。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;800&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="doc">
+  <header class="top">
+    <h1><a href="index.html" id="homeLink">盆栽<span data-i18n="sub">俺の正面を見ろ</span></a></h1>
+    <nav>
+      <a href="index.html" id="backLink" data-i18n="hBack">ゲームに戻る</a>
+      <div class="hud">
+        <select id="lang" aria-label="Language">
+          <option value="ja">日本語</option>
+          <option value="en">English</option>
+          <option value="it">Italiano</option>
+          <option value="nl">Nederlands</option>
+          <option value="de">Deutsch</option>
+          <option value="es">Español</option>
+        </select>
+      </div>
+    </nav>
+  </header>
+
+  <section class="card">
+    <h2 data-i18n="hTitle">遊び方</h2>
+    <p class="catch" data-i18n="catch"></p>
+    <h2 data-i18n="hGoal"></h2>
+    <p data-i18n="hGoalText"></p>
+  </section>
+
+  <section class="card">
+    <h2 data-i18n="hCtrl"></h2>
+    <ul id="ctrlList"></ul>
+  </section>
+
+  <section class="card">
+    <h2 data-i18n="hFront"></h2>
+    <div class="diagram">
+      <svg viewBox="0 0 300 320" role="img" aria-labelledby="dgTitle">
+        <title id="dgTitle" data-i18n="dgTop"></title>
+        <text x="150" y="18" text-anchor="middle" font-size="14" font-weight="700" fill="#6b5a40" data-i18n="dgTop"></text>
+        <rect x="40" y="70" width="220" height="130" rx="10" fill="#6e4632"/>
+        <rect x="48" y="78" width="204" height="114" rx="6" fill="#5f7a2e"/>
+        <g stroke="#4a3528" stroke-linecap="round">
+          <line x1="150" y1="135" x2="88" y2="128" stroke-width="9"/>
+          <line x1="150" y1="135" x2="212" y2="140" stroke-width="9"/>
+          <line x1="150" y1="135" x2="118" y2="172" stroke-width="7"/>
+          <line x1="150" y1="135" x2="184" y2="174" stroke-width="7"/>
+          <line x1="150" y1="135" x2="150" y2="180" stroke-width="7"/>
+          <line x1="150" y1="135" x2="122" y2="104" stroke-width="5"/>
+          <line x1="150" y1="135" x2="178" y2="102" stroke-width="5"/>
+          <line x1="150" y1="135" x2="150" y2="98" stroke-width="4"/>
+        </g>
+        <g stroke="#7a5a3a" stroke-width="5" stroke-linecap="round" fill="none">
+          <path d="M150 135 Q100 118 30 112"/>
+          <path d="M150 135 Q200 122 262 128"/>
+          <path d="M150 135 Q156 90 150 40"/>
+        </g>
+        <ellipse cx="34" cy="112" rx="26" ry="18" fill="#2f5a2e" opacity=".9"/>
+        <ellipse cx="258" cy="128" rx="24" ry="16" fill="#2f5a2e" opacity=".9"/>
+        <ellipse cx="150" cy="42" rx="22" ry="14" fill="#2f5a2e" opacity=".9"/>
+        <circle cx="150" cy="135" r="13" fill="#5a3f2c" stroke="#2b1d12" stroke-width="2"/>
+        <text x="40" y="226" text-anchor="middle" font-size="13" font-weight="700" fill="#231c14" data-i18n="dgFirst"></text>
+        <text x="236" y="216" text-anchor="middle" font-size="13" font-weight="700" fill="#fbf6ea" data-i18n="dgRoots"></text>
+        <path d="M150 222 L150 272" stroke="#c0392b" stroke-width="6"/>
+        <path d="M136 260 L150 284 L164 260Z" fill="#c0392b"/>
+        <text x="172" y="252" font-size="15" font-weight="800" fill="#c0392b" data-i18n="dgFront"></text>
+        <circle cx="150" cy="300" r="9" fill="#231c14"/>
+        <text x="172" y="305" font-size="13" font-weight="700" fill="#231c14" data-i18n="dgViewer"></text>
+      </svg>
+      <div>
+        <p data-i18n="hFrontIntro"></p>
+        <ul>
+          <li data-i18n="tip1"></li>
+          <li data-i18n="tip2"></li>
+          <li data-i18n="tip3"></li>
+          <li data-i18n="tip4"></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 data-i18n="hJudge"></h2>
+    <p data-i18n="hJudgeIntro"></p>
+    <table class="judge-table">
+      <tbody>
+        <tr><th class="g1t" data-i18n="god"></th><td class="num">&lt; 1°</td><td data-i18n="godSub"></td></tr>
+        <tr><th class="g2t">PERFECT</th><td class="num">&lt; 6°</td><td data-i18n="perfectSub"></td></tr>
+        <tr><th class="g3t">GOOD</th><td class="num">&lt; 25°</td><td data-i18n="goodSub"></td></tr>
+        <tr><th class="g4t">BAD</th><td class="num">≥ 25°</td><td><span data-i18n="badSub"></span><br><small data-i18n="badFx"></small></td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <h2 data-i18n="hBoss"></h2>
+    <p data-i18n="hBossText"></p>
+  </section>
+
+  <section class="card">
+    <h2 data-i18n="hLife"></h2>
+    <p data-i18n="hLifeText"></p>
+    <p class="cta"><a class="btn" id="playLink" href="index.html" data-i18n="hPlay" style="display:inline-block;text-decoration:none">さっそく遊ぶ</a></p>
+  </section>
+</div>
+<script type="module">
+import { lang, setLang, tr, applyI18n } from './i18n.js';
+{
+  const render = () => {
+    applyI18n();
+    document.title = `${tr('hTitle')} | 盆栽 ${tr('sub')}`;
+    document.getElementById('lang').value = lang;
+    const list = document.getElementById('ctrlList');
+    list.innerHTML = '';
+    for (const s of tr('hCtrlList')) { const li = document.createElement('li'); li.textContent = s; list.appendChild(li); }
+    for (const id of ['homeLink', 'backLink', 'playLink']) document.getElementById(id).href = `index.html?lang=${lang}`;
+  };
+  document.getElementById('lang').addEventListener('change', e => { setLang(e.target.value); render(); });
+  render();
+}
+</script>
+</body>
+</html>

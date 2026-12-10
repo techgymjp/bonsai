@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>盆栽 俺の正面を見ろ / BONSAI: Look at My Front!</title>
+<meta name="description" content="回転台で次々流れてくる3D盆栽をフリックで回し、「八方根張り」「幹の立ち上がり」「一の枝の位置」から正面をピタリと止める、ハイテンション盆栽鑑賞リズムゲーム。">
+<meta property="og:title" content="盆栽 俺の正面を見ろ">
+<meta property="og:description" content="3秒で正面を向け！ 盆栽の“正面”を見極める瞬間判断ゲーム。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;800&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+</head>
+<body>
+<main class="housing">
+  <header class="top">
+    <h1>盆栽<span data-i18n="sub">俺の正面を見ろ</span></h1>
+    <div class="hud">
+      <div><small data-i18n="score">得点</small><b id="hudScore">0</b></div>
+      <div><small data-i18n="combo">コンボ</small><b id="hudCombo">0</b></div>
+      <div><small data-i18n="leaves">葉</small><b class="lives" id="hudLives"></b></div>
+      <select id="lang" aria-label="Language">
+        <option value="ja">日本語</option>
+        <option value="en">English</option>
+        <option value="it">Italiano</option>
+        <option value="nl">Nederlands</option>
+        <option value="de">Deutsch</option>
+        <option value="es">Español</option>
+      </select>
+      <button class="snd" id="sndBtn" aria-pressed="true">♪ ON</button>
+    </div>
+  </header>
+
+  <section class="stage" id="stage">
+    <canvas id="cv"></canvas>
+    <div class="loading" id="loading">Loading…</div>
+    <div class="gauge"><i id="gaugeFill"></i></div>
+    <div class="beats" id="beats"><i></i><i></i><i></i><i class="k"></i></div>
+    <div class="bubble" id="bubble">俺の正面を見ろ。</div>
+    <div class="levelTag" id="levelTag"></div>
+
+    <figure class="master" id="master" aria-hidden="true">
+      <svg viewBox="0 0 100 112">
+        <path d="M10 112 Q8 66 36 58 L64 58 Q92 66 90 112Z" fill="#2b3550"/>
+        <path d="M28 112 Q32 84 50 80 Q68 84 72 112Z" fill="#1d2740"/>
+        <path d="M40 58 L50 78 L60 58" fill="none" stroke="#f3efe6" stroke-width="3.5"/>
+        <g class="m-head">
+          <ellipse cx="50" cy="36" rx="17" ry="20" fill="#e6bf98"/>
+          <ellipse cx="44" cy="24" rx="6" ry="3.5" fill="#fff" opacity=".45"/>
+          <path d="M33 38 Q31 28 35 22 M67 38 Q69 28 65 22" stroke="#eee" stroke-width="4" fill="none" stroke-linecap="round"/>
+          <path d="M39 33 h8 M53 33 h8" stroke="#f5f5f5" stroke-width="3" stroke-linecap="round"/>
+          <path class="eyes" d="M40 39 q3 2.5 6 0 M54 39 q3 2.5 6 0" stroke="#3a2a1d" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <path d="M40 48 Q50 64 60 48 Q55 52 50 51 Q45 52 40 48Z" fill="#f5f5f5"/>
+        </g>
+      </svg>
+      <figcaption data-i18n="master">師匠</figcaption>
+    </figure>
+
+    <div class="fx" id="fx" aria-live="polite">
+      <p class="fx-main" id="fxMain"></p>
+      <p class="fx-err" id="fxErr"></p>
+      <p class="fx-sub" id="fxSub"></p>
+    </div>
+
+    <div class="panel" id="titlePanel">
+      <p class="catch" data-i18n="catch">3秒で正面を向け！</p>
+      <p class="lead" data-i18n="lead"></p>
+      <button class="btn" id="startBtn" data-i18n="start">鑑賞開始</button>
+      <p><a class="link" id="howtoLink" href="howto.html" data-i18n="howtoLink">遊び方</a></p>
+      <p class="best" id="best"></p>
+    </div>
+
+    <div class="panel" id="endPanel" hidden>
+      <p class="small" data-i18n="endSmall"></p>
+      <p class="total" id="total">0</p>
+      <p class="rank" id="rank"></p>
+      <p class="detail" id="endDetail"></p>
+      <button class="btn" id="againBtn" data-i18n="again">もう一度</button>
+      <p class="shareH" data-i18n="shareTitle">結果をシェア</p>
+      <div class="share">
+        <a class="sbtn x" id="shX" target="_blank" rel="noopener">X</a>
+        <a class="sbtn line" id="shLine" target="_blank" rel="noopener">LINE</a>
+        <a class="sbtn fb" id="shFb" target="_blank" rel="noopener">Facebook</a>
+        <button class="sbtn" id="shNative" hidden data-i18n="shareMore">その他</button>
+        <button class="sbtn" id="copyBtn" data-i18n="copy">コピー</button>
+      </div>
+    </div>
+  </section>
+
+  <footer class="controls">
+    <button class="rot" id="leftBtn" aria-label="◀">◀</button>
+    <button class="btn decide" id="decideBtn" data-i18n="decide">これが正面だ！</button>
+    <button class="rot" id="rightBtn" aria-label="▶">▶</button>
+  </footer>
+  <p class="help" data-i18n="help"></p>
+</main>
+<script type="module" src="game.js"></script>
+</body>
+</html>
