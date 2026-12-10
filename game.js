@@ -40,7 +40,7 @@ const nameOf = r => `${tr('sp.' + r.sp)} · ${tr('st.' + r.style)}`;
 const tagOf = r => (r.boss ? tr('boss') + ' · ' : '') + tr('level', { n: r.n + 1 }) + ' · ' + nameOf(r);
 function setBeats(P) { $('beats').innerHTML = Array.from({ length: P }, (_, i) => `<i${i === P - 1 ? ' class="k"' : ''}></i>`).join(''); }
 const gradeName = g => (g === 1 ? tr('god') : ['', '', 'PERFECT', 'GOOD', 'BAD'][g]);
-const gradeSub = g => (g === 1 ? tr('godSub') : g === 2 ? tr('perfectSub') : g === 3 ? tr('goodSub') : tr('badSub') + ' ' + tr('badFx'));
+const gradeSub = (g, err = 0) => (g === 1 ? tr('godSub') : g === 2 ? tr('perfectSub') : g === 3 ? tr(err < 15 ? 'goodSub2' : 'goodSub') : tr('badSub') + ' ' + tr('badFx'));
 
 function chip(cls, html) {
   const c = $('chip');
@@ -82,7 +82,13 @@ function ensureNext(r) {
   r.next = makeRound(r.n + 1, r.t0 + (r.P + 3) * r.bl + bplOf(r.n + 1));
   return r.next;
 }
-function prepare(r) { if (!r.bonsai) r.bonsai = buildBonsai(r.style, r.sp); }
+function prepare(r) {
+  if (r.bonsai) return;
+  r.bonsai = buildBonsai(r.style, r.sp);
+  if (r.boss) { // ボスは高速で回るので、垂れた枝や台の脚が切れないよう少し引いて映す
+    const b = r.bonsai.bounds; b.R *= 1.12; b.minY = Math.min(b.minY - 0.1, -0.04); b.maxY += 0.04;
+  }
+}
 
 // ---------------- 進行 ----------------
 function startGame() {
@@ -158,6 +164,7 @@ function endGame() {
   $('endPanel').hidden = false;
   $('levelTag').textContent = '';
   $('beats').innerHTML = '';
+  $('endPanel').scrollTop = 0; // 前回スクロールした位置から始まらないように
   $('againBtn').focus({ preventScroll: true });
 }
 
@@ -184,7 +191,7 @@ function fillEnd() {
     const d = document.createElement('span'); d.className = 'num'; d.textContent = `${fmtDeg(L.err)}°`;
     const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = `${L.boss ? tr('boss') + ' · ' : ''}${tr('level', { n: L.n + 1 })} · ${tr('sp.' + L.sp)} · ${tr('st.' + L.style)}`;
     h.append(g, d, nm);
-    const p = document.createElement('p'); p.textContent = gradeSub(L.grade);
+    const p = document.createElement('p'); p.textContent = gradeSub(L.grade, L.err);
     li.append(h, p); ol.appendChild(li);
   }
   showBest();

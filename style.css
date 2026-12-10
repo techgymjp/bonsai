@@ -139,6 +139,8 @@ h1 a{color:inherit;text-decoration:none;display:flex;align-items:baseline;gap:.5
   .diagram{grid-template-columns:minmax(0,1fr)}
   .judge-table th{font-size:16px}
 }
+/* 横向きで高さが低い画面では副題を隠し、上の欄が2段に折り返さないようにする */
+@media(orientation:landscape) and (max-height:500px){h1 span{display:none}}
 @media(prefers-reduced-motion:reduce){
   .chip.show,.levelTag.boss{animation:none!important}
   .chip.show{opacity:1}

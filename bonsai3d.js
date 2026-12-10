@@ -448,7 +448,7 @@ function swayify(mat) {
       float cs = cos(-k), sn = sin(-k);
       ip.xz = mat2(cs, sn, -sn, cs) * ip.xz;
       float fl = uFlutter * hy * (0.4 + rr);
-      ip.xyz += vec3(sin(uTime * 11.0 + ph), 0.6 * sin(uTime * 8.3 + ph * 1.7), cos(uTime * 9.7 + ph * 0.7)) * fl * 0.01;
+      ip.xyz += vec3(sin(uTime * 11.0 + ph), 0.6 * sin(uTime * 8.3 + ph * 1.7), cos(uTime * 9.7 + ph * 0.7)) * fl * 0.014;
       vec4 mvPosition = modelViewMatrix * ip;
       gl_Position = projectionMatrix * mvPosition;`);
   };
@@ -886,10 +886,10 @@ export function buildBonsai(style, spKey) {
     // w: 回転の角速度 (rad/s)。葉は遅れてしなり（ばね）、速く回すほど細かく震える
     sway(w, dt) {
       if (!(dt > 0)) return;
-      const target = Math.max(-0.12, Math.min(0.12, w * 0.012));
+      const target = Math.max(-0.2, Math.min(0.2, w * 0.02));
       const acc = (target - sw.lag) * 90 - sw.v * 9;
       sw.v += acc * dt; sw.lag += sw.v * dt;
-      sw.fl += (Math.min(1.5, Math.abs(w) * 0.12 + Math.abs(sw.v) * 1.5) - sw.fl) * Math.min(1, dt * 6);
+      sw.fl += (Math.min(2.4, Math.abs(w) * 0.2 + Math.abs(sw.v) * 2.2) - sw.fl) * Math.min(1, dt * 6);
       sw.t += dt;
       SWAY.uLag.value = sw.lag; SWAY.uFlutter.value = sw.fl; SWAY.uTime.value = sw.t;
     },
