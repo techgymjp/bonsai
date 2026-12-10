@@ -72,7 +72,7 @@ Settings → Pages → Build and deployment で「Deploy from a branch」、ブ�
 3. GitHub Secrets に署名鍵（`ANDROID_KEYSTORE_BASE64` / `ANDROID_KEYSTORE_PASSWORD` / `ANDROID_KEY_ALIAS` / `ANDROID_KEY_PASSWORD`）があれば、本番広告で署名付き AAB を作り Artifact に上げる
 
 AdMob のアプリ ID は `android/app/src/main/res/values/strings.xml` の `admob_app_id`、本番の広告ユニット ID は `ads.js` の `UNITS.production` にあります。
-いまはどちらも未登録のため、アプリ ID は Google のテスト用、本番の広告ユニット ID は空です（空の種類は本番ビルドで出さない）。
+本番の広告ユニット ID が空の種類は、本番ビルドでも出しません。
 
 手元で試すとき: `npm install` → `npm run android:sync` → `npm run android:open`（Android Studio が必要）。
 アイコンと起動画面は `assets/` の元画像から `npx @capacitor/assets generate --android` で生成しています。

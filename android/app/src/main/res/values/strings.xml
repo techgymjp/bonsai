@@ -5,6 +5,6 @@
     <string name="title_activity_main">盆栽 俺の正面を見ろ</string>
     <string name="package_name">jp.techgym.bonsai</string>
     <string name="custom_url_scheme">jp.techgym.bonsai</string>
-    <!-- AdMob のアプリ ID。いまは Google のテスト用。AdMob にアプリを登録したら差し替える -->
-    <string name="admob_app_id">ca-app-pub-3940256099942544~3347511713</string>
+    <!-- AdMob のアプリ ID（AdMob の Android アプリ「盆栽 俺の正面を見ろ」） -->
+    <string name="admob_app_id">ca-app-pub-6411535997477460~7568163390</string>
 </resources>
