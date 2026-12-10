@@ -89,6 +89,7 @@ h1 a{color:inherit;text-decoration:none;display:flex;align-items:baseline;gap:.5
 .levelTag{position:absolute;left:14px;top:16px;z-index:2;max-width:calc(100% - 140px);color:#fbf6ea;font:700 14px/1.3 "Zen Kaku Gothic New",sans-serif;background:rgba(20,12,6,.55);border:1px solid rgba(255,255,255,.18);padding:4px 10px;border-radius:6px}
 .levelTag:empty{display:none}
 .levelTag.boss{background:#8e1a10;border-color:#ffb3a8;animation:pulse .6s ease-in-out 3}
+.levelTag.boss{max-width:calc(100% - 160px)} /* ボスは拍の点が 6 つあるので、そのぶん空ける */
 @keyframes pulse{50%{transform:scale(1.06)}}
 
 .chip{position:absolute;left:50%;top:52px;transform:translateX(-50%);z-index:4;pointer-events:none;opacity:0;display:flex;gap:10px;align-items:center;white-space:nowrap;
