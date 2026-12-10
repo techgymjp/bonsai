@@ -46,6 +46,15 @@ h1 a{color:inherit;text-decoration:none;display:flex;align-items:baseline;gap:.5
 .stage.flash1::before{background:radial-gradient(circle,rgba(255,230,140,.6),transparent 70%)}
 .stage.flash4::before{background:rgba(120,0,0,.35)}
 @keyframes flash{from{opacity:1}to{opacity:0}}
+/* PERFECT：盆栽の後ろから金色の光が放射状に広がる */
+.rays{position:absolute;left:50%;top:42%;width:170%;aspect-ratio:1;z-index:2;pointer-events:none;opacity:0;transform:translate(-50%,-50%);
+  background:repeating-conic-gradient(from 0deg,rgba(255,226,150,.38) 0deg 5deg,rgba(255,226,150,0) 5deg 15deg);
+  -webkit-mask:radial-gradient(circle,#000 0,#000 18%,transparent 62%);mask:radial-gradient(circle,#000 0,#000 18%,transparent 62%);mix-blend-mode:screen}
+.rays.on{animation:rays 1.6s ease-out forwards}
+.rays.god{background:repeating-conic-gradient(from 0deg,rgba(255,215,106,.55) 0deg 6deg,rgba(255,255,255,.12) 6deg 9deg,rgba(255,215,106,0) 9deg 15deg);animation-duration:2.4s}
+@keyframes rays{0%{opacity:0;transform:translate(-50%,-50%) scale(.3) rotate(0)}15%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1.15) rotate(25deg)}}
+.chip.pop b{display:inline-block;animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(2.2)}to{transform:scale(1)}}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block}
 .loading{position:absolute;inset:0;display:grid;place-items:center;color:#e8cf9a;font:800 20px "Shippori Mincho",serif}
 .loading[hidden]{display:none}
@@ -141,7 +150,7 @@ h1 a{color:inherit;text-decoration:none;display:flex;align-items:baseline;gap:.5
 }
 /* 横向きで高さが低い画面では副題を隠し、上の欄が2段に折り返さないようにする */
 @media(orientation:landscape) and (max-height:500px){h1 span{display:none}}
-@media(prefers-reduced-motion:reduce){
+@media(prefers-reduced-motion:reduce){.rays.on{animation:none}
   .chip.show,.levelTag.boss{animation:none!important}
   .chip.show{opacity:1}
 }

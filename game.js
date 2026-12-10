@@ -150,8 +150,14 @@ function judge() {
   S.marker.visible = grade >= 3;
   r.judgeT = now(); r.fromTheta = G.theta;
   r.toTheta = G.theta - wrap(G.theta + r.offset); // 本当の正面へ回して見せる
-  stage.classList.remove('flash1', 'flash4'); void stage.offsetWidth;
-  if (grade <= 2) stage.classList.add('flash1'); else if (grade === 4) stage.classList.add('flash4');
+  stage.classList.remove('flash1', 'flash4'); $('chip').classList.remove('pop'); void stage.offsetWidth;
+  const rays = $('rays'); rays.classList.remove('on', 'god');
+  if (grade <= 2) { // PERFECT：光の放射・花吹雪・判定の文字が弾ける
+    void rays.offsetWidth; rays.classList.add('on'); if (grade === 1) rays.classList.add('god');
+    stage.classList.add('flash1'); S.celebrate(grade === 1);
+    $('chip').classList.add('pop');
+  }
+  else if (grade === 4) stage.classList.add('flash4');
 }
 
 function endGame() {

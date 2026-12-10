@@ -1115,6 +1115,78 @@ export function createScene(canvas) {
     post = { rt, mat, pScene, pCam: new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), on: true, times: [], last: 0 };
   } catch (e) { post = null; }
 
+  // ---- PERFECT の花吹雪 ----
+  // 木の頂から噴き上がる花びらと、上から舞い落ちる花びら。神正面では金箔も混ざる
+  const PN = 520;
+  const petalT = ctex(128, 128, (g) => {
+    g.beginPath(); g.moveTo(64, 122);
+    g.bezierCurveTo(10, 96, 8, 30, 40, 10); g.lineTo(64, 24); g.lineTo(88, 10);
+    g.bezierCurveTo(120, 30, 118, 96, 64, 122); g.closePath();
+    const gr = g.createLinearGradient(0, 122, 0, 10); gr.addColorStop(0, grey(72)); gr.addColorStop(0.5, grey(92)); gr.addColorStop(1, grey(100));
+    g.fillStyle = gr; g.fill();
+    g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(64, 118); g.lineTo(64, 40); g.stroke();
+  }, { clamp: true });
+  const petalMat = new THREE.MeshStandardMaterial({ map: petalT, alphaTest: 0.4, side: THREE.DoubleSide, roughness: 0.6, emissive: '#ffffff', emissiveMap: petalT, emissiveIntensity: 0.22 });
+  const petals = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), petalMat, PN);
+  petals.frustumCulled = false; petals.renderOrder = 4; scene.add(petals);
+  const PP = Array.from({ length: PN }, () => ({ on: false, p: new THREE.Vector3(), v: new THREE.Vector3(), ax: new THREE.Vector3(), q: new THREE.Quaternion(), s: 0, age: 0, life: 0, ph: 0, spin: 0 }));
+  const PINKS = ['#ffb3c7', '#ff9fb8', '#ffc0d0', '#ffd6e0', '#fff0f4', '#ff8aa8'], GOLDS = ['#ffd76a', '#f4c24a', '#fff0b0'];
+  const pc = new THREE.Color(), pm = new THREE.Matrix4(), pq = new THREE.Quaternion(), ps = new THREE.Vector3(), zero = new THREE.Vector3();
+  const hideAll = () => { pm.makeScale(0, 0, 0); for (let i = 0; i < PN; i++) petals.setMatrixAt(i, pm); petals.instanceMatrix.needsUpdate = true; };
+  hideAll(); petals.visible = false;
+  let petalLive = 0;
+  function celebrate(god) {
+    const Hh = cam.dist * Math.tan(camera.fov * Math.PI / 360), Wh = Hh * camera.aspect;
+    const top = current ? current.bounds.maxY - 0.1 : cam.y + Hh * 0.3;
+    const n = god ? PN : 380;
+    petals.visible = true; petalLive = n;
+    for (let i = 0; i < PN; i++) {
+      const P = PP[i]; P.on = i < n; if (!P.on) continue;
+      const burst = i < n * 0.5;
+      if (burst) { // 頂から噴き上がる
+        const a = rand(0, TAU), sp = rand(1.2, 3.4) * (god ? 1.3 : 1);
+        P.p.set(rand(-0.08, 0.08), top + rand(-0.05, 0.1), rand(-0.08, 0.08));
+        P.v.set(Math.cos(a) * sp, rand(1.8, 3.6) * (god ? 1.2 : 1), Math.sin(a) * sp * 0.7 + 0.4);
+        P.age = -rand(0, 0.25);
+      } else { // 上から舞い落ちる（手前のものはボケる）
+        P.p.set(rand(-Wh * 1.1, Wh * 1.1), cam.y + Hh * rand(0.95, 1.9), rand(-0.9, cam.dist * 0.6));
+        P.v.set(rand(-0.15, 0.15), -rand(0.35, 0.7), rand(-0.05, 0.1));
+        P.age = -rand(0, 0.9);
+      }
+      P.life = rand(3.4, 4.8); P.s = rand(0.05, 0.08) * (Math.random() < 0.12 ? 1.4 : 1);
+      P.ax.copy(randDir()); P.spin = rand(3, 9); P.ph = rand(0, TAU); P.q.setFromEuler(new THREE.Euler(rand(0, TAU), rand(0, TAU), 0));
+      const gold = god && Math.random() < 0.3;
+      petals.setColorAt(i, pc.set(pick(gold ? GOLDS : PINKS)));
+      if (gold) P.s *= 0.7;
+    }
+    for (let i = n; i < PN; i++) { pm.makeScale(0, 0, 0); petals.setMatrixAt(i, pm); }
+    petals.instanceColor.needsUpdate = true;
+  }
+  let petalPrev = 0;
+  function updatePetals(time) {
+    const dt = Math.min(0.05, Math.max(0, time - petalPrev)); petalPrev = time;
+    if (!petals.visible) return;
+    let alive = 0;
+    for (let i = 0; i < PN; i++) {
+      const P = PP[i]; if (!P.on) continue;
+      P.age += dt;
+      if (P.age < 0) { pm.makeScale(0, 0, 0); petals.setMatrixAt(i, pm); alive++; continue; }
+      if (P.age > P.life) { P.on = false; pm.makeScale(0, 0, 0); petals.setMatrixAt(i, pm); continue; }
+      alive++;
+      // 空気抵抗で終端速度に近づき、ひらひらと横に揺れる
+      P.v.y -= 2.2 * dt; P.v.multiplyScalar(Math.exp(-2.4 * dt));
+      if (P.v.y < -0.55) P.v.y = -0.55;
+      P.p.addScaledVector(P.v, dt);
+      P.p.x += Math.sin(P.age * 2.2 + P.ph) * 0.25 * dt; P.p.z += Math.cos(P.age * 1.7 + P.ph) * 0.15 * dt;
+      pq.setFromAxisAngle(P.ax, P.age * P.spin); pq.premultiply(P.q);
+      const k = Math.min(1, P.age * 8) * Math.min(1, (P.life - P.age) * 2);
+      ps.setScalar(P.s * k);
+      pm.compose(P.p, pq, ps); petals.setMatrixAt(i, pm);
+    }
+    petals.instanceMatrix.needsUpdate = true;
+    if (!alive) { petals.visible = false; hideAll(); }
+  }
+
   // 室内の環境光を少し抑えて、障子からの光を際立たせる
   const envK = 0.5;
   const damp = o => { const ms = Array.isArray(o.material) ? o.material : o.material ? [o.material] : []; for (const m of ms) if ('envMapIntensity' in m) m.envMapIntensity = envK; };
@@ -1158,8 +1230,10 @@ export function createScene(canvas) {
       camera.lookAt(0, cam.y, 0);
     },
     snapCamera(target) { cam.y = target.y; cam.dist = target.dist; this.updateCamera(target, 1); },
+    celebrate,
     render() {
       updateDust(performance.now() / 1000);
+      updatePetals(performance.now() / 1000);
       if (!post || !post.on) { renderer.render(scene, camera); return; }
       const u = post.mat.uniforms;
       u.uFocus.value = cam.dist; u.uRange.value = current ? current.bounds.R * 0.9 : 0.6;

@@ -3,6 +3,7 @@
 
 const SCALE = [0, 2, 3, 7, 8]; // 平調子（琴の音階）
 const BASE = 146.83;           // D3
+const rand01 = () => Math.random();
 const hz = (deg, oct = 0) => {
   const o = Math.floor(deg / 5) + oct, d = ((deg % 5) + 5) % 5;
   return BASE * Math.pow(2, o + SCALE[d] / 12);
@@ -132,13 +133,22 @@ export class Sound {
   // ---------- 効果音 ----------
   sfxGrab() { if (!this.ac) return; const t = this.now; this._osc('sine', 600, t, 0.05, this.sfx, 0.18, 0.002); }
   sfxWhoosh(v) { if (!this.ac) return; this._noise(this.now, 0.3, this.sfx, Math.min(0.25, 0.05 + v * 0.03), 'bandpass', 380, 2, 1800); }
-  sfxGod() {
-    if (!this.ac) return; const t = this.now;
-    this.rin(t, 1760, 1); this.rin(t + 0.12, 2637, 0.7);
-    [0, 2, 3, 4, 5, 7].forEach((d, i) => this.koto(t + 0.05 + i * 0.07, hz(d, 1), 0.9, this.sfx));
-    this.flute(t + 0.5, hz(7, 1), 1.0, 0.9, this.sfx);
+  sfxGod() { this.sfxPerfect(true); }
+  hyoshigi(t, v = 1) { // 拍子木の「カン」
+    this._osc('sine', 2350, t, 0.07, this.sfx, 0.28 * v, 0.001, 2100, 0.05, 0.6);
+    this._osc('sine', 3900, t, 0.03, this.sfx, 0.08 * v, 0.001);
+    this._noise(t, 0.03, this.sfx, 0.22 * v, 'bandpass', 2600, 6);
   }
-  sfxPerfect() { if (!this.ac) return; const t = this.now; this.rin(t, 1760, 0.9); this.koto(t + 0.03, hz(5, 1), 0.8, this.sfx); this.koto(t + 0.13, hz(7, 1), 0.7, this.sfx); }
+  // PERFECT：太鼓「ドドン」と拍子木の後、琴が二オクターブを駆け上がり、鈴がきらめく
+  sfxPerfect(big = false) {
+    if (!this.ac) return; const t = this.now;
+    this.drum(t, 1.5, this.sfx); this.drum(t + 0.15, 1.2, this.sfx);
+    this.hyoshigi(t + 0.01); this.hyoshigi(t + 0.16, 0.8);
+    for (let d = 0; d <= 11; d++) this.koto(t + 0.28 + d * 0.035, hz(d, 1), 0.55 + d * 0.03, this.sfx);
+    [hz(0, 3), hz(3, 3), hz(5, 2)].forEach((f, i) => this.rin(t + 0.72 + i * 0.03, f, 0.55));
+    for (let i = 0; i < 9; i++) this.rin(t + 0.8 + i * rand01() * 0.12 + i * 0.05, hz(Math.floor(rand01() * 8), 3), 0.18);
+    if (big) { this.gong(t + 0.05, 0.7); this.flute(t + 0.9, hz(7, 1), 1.2, 0.9, this.sfx); this.flute(t + 1.05, hz(10, 1), 0.9, 0.5, this.sfx); }
+  }
   sfxGood() { if (!this.ac) return; const t = this.now; this.rin(t, 1318, 0.6); this.koto(t + 0.03, hz(4, 1), 0.6, this.sfx); }
   sfxBad() {
     if (!this.ac) return; const t = this.now;
