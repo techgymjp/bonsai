@@ -75,6 +75,37 @@ export class Sound {
     s.connect(f).connect(g).connect(bus); s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.05);
   }
 
+  // ---------- 回転台のゴロゴロ ----------
+  // 重い回転台が木のローラーの上を転がる低い音。回す速さ w（rad/秒）に合わせて大きさと粒の細かさが変わる
+  setRumble(w) {
+    if (!this.ac) return;
+    const ac = this.ac, t = ac.currentTime;
+    if (!this.rum) {
+      // 低音を強めた雑音（ブラウンノイズ）をくり返し鳴らし続け、音量 0 から上げ下げする
+      const len = ac.sampleRate * 2, buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
+      let last = 0;
+      for (let i = 0; i < len; i++) { last = (last + 0.02 * (Math.random() * 2 - 1)) / 1.02; d[i] = last * 3.5; }
+      const src = ac.createBufferSource(); src.buffer = buf; src.loop = true;
+      const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 160; lp.Q.value = 0.7;
+      const body = ac.createBiquadFilter(); body.type = 'peaking'; body.frequency.value = 70; body.gain.value = 9; body.Q.value = 1.2; // 木の台の胴鳴り
+      const am = ac.createGain(); am.gain.value = 0.55;            // ゴロゴロの粒：音量を周期的に揺らす
+      const lfo = ac.createOscillator(); lfo.type = 'triangle'; lfo.frequency.value = 8;
+      const depth = ac.createGain(); depth.gain.value = 0.45; lfo.connect(depth).connect(am.gain);
+      const out = ac.createGain(); out.gain.value = 0;
+      src.connect(lp).connect(body).connect(am).connect(out).connect(this.sfx);
+      src.start(); lfo.start();
+      this.rum = { lp, lfo, out, level: 0 };
+    }
+    const sp = Math.abs(w);
+    const k = Math.min(1, Math.max(0, (sp - 0.5) / 9));          // ゆっくりの回転では鳴らさない
+    const level = k ? 0.1 + 0.4 * Math.sqrt(k) : 0;
+    if (Math.abs(level - this.rum.level) < 0.01) return;
+    this.rum.level = level;
+    this.rum.out.gain.setTargetAtTime(level, t, level > 0 ? 0.04 : 0.12);
+    this.rum.lp.frequency.setTargetAtTime(120 + 260 * k, t, 0.05);  // 速いほど明るい音
+    this.rum.lfo.frequency.setTargetAtTime(5 + 22 * k, t, 0.05);    // 速いほど細かく転がる
+  }
+
   // ---------- 楽器 ----------
   koto(t, f, v = 1, bus = this.bgm) { // 琴：柔らかい撥音と長い余韻
     const ac = this.ac, g = ac.createGain(), lp = ac.createBiquadFilter();

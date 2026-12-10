@@ -290,7 +290,7 @@ stage.addEventListener('pointerdown', e => {
   G.dragging = true; stage.classList.add('dragging');
   try { stage.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
   lastX = e.clientX; lastT = lastMove = performance.now();
-  if (Math.abs(G.vel) > 0.5) snd.sfxGrab();
+  if (Math.abs(G.vel) > 0.5) { snd.sfxGrab(); vibe(Math.abs(G.vel) > 6 ? 'HEAVY' : 'MEDIUM', 25); } // 回っている重い台をつかんで止める手ごたえ
   G.vel = 0; G.round.free = false;
 });
 stage.addEventListener('pointermove', e => {
@@ -512,6 +512,26 @@ if (NATIVE) {
   $('adPrivacy').addEventListener('click', () => Ads.showPrivacyOptions());
 }
 
+// ---------------- 回したときの重さ（ゴロゴロという音と振動） ----------------
+// 振動は台の目盛りを越えるたびに短く「コツッ」と鳴らす。速く回すほど細かく、強くなる
+const Haptics = plugin('Haptics');
+let feelAcc = 0, feelLast = 0;
+function vibe(style, ms) {
+  if (Haptics) Haptics.impact({ style }).catch(() => {});
+  else if (navigator.vibrate) { try { navigator.vibrate(ms); } catch (e) { /* ignore */ } }
+}
+function spinFeel(w, dt) {
+  snd.setRumble(w);
+  const sp = Math.abs(w);
+  if (sp < 0.8) { feelAcc = 0; return; }
+  feelAcc += sp * dt;
+  const t = performance.now();
+  if (feelAcc >= 0.26 && t - feelLast > 45) { // 約 15° ごと
+    feelAcc = 0; feelLast = t;
+    vibe(sp > 9 ? 'MEDIUM' : 'LIGHT', sp > 9 ? 12 : 7);
+  }
+}
+
 // ---------------- メインループ ----------------
 let W = stage.clientWidth || 800, H = stage.clientHeight || 600;
 S.resize(W, H);
@@ -545,8 +565,11 @@ function frame(t) {
   S.updateCamera(S.frameTarget(W, H), 1 - Math.exp(-dt * 4));
   // 回転の速さに合わせて葉を揺らす
   const ang = S.spin.rotation.y;
-  if (S.bonsai && dt > 0) S.bonsai.sway(wrap(ang - prevAng) / dt, dt);
+  const w = dt > 0 ? wrap(ang - prevAng) / dt : 0;
+  if (S.bonsai && dt > 0) S.bonsai.sway(w, dt);
   prevAng = ang;
+  // 重い回転台のゴロゴロ（音と振動）。プレイ中だけ
+  spinFeel(G.mode === 'play' && clockRuns() && !G.round?.judged ? w : 0, dt);
   S.render();
   requestAnimationFrame(frame);
 }
@@ -619,5 +642,5 @@ refreshTexts();
 requestAnimationFrame(frame);
 // web-only:start
 // 開発用（?debug を付けたときだけ）
-if (/[?&]debug\b/.test(location.search)) window.__bonsai = { drawInk, G, askRedo, redoRound, pause, goTitle };
+if (/[?&]debug\b/.test(location.search)) window.__bonsai = { drawInk, G, S, snd, askRedo, redoRound, pause, goTitle };
 // web-only:end
