@@ -133,7 +133,18 @@ export class Sound {
   // ---------- 効果音 ----------
   sfxGrab() { if (!this.ac) return; const t = this.now; this._osc('sine', 600, t, 0.05, this.sfx, 0.18, 0.002); }
   sfxWhoosh(v) { if (!this.ac) return; this._noise(this.now, 0.3, this.sfx, Math.min(0.25, 0.05 + v * 0.03), 'bandpass', 380, 2, 1800); }
-  sfxGod() { this.sfxPerfect(true); }
+  // 神正面：PERFECT の全部に、太鼓の連打・銅鑼・笙の和音のふくらみを重ねる
+  sfxGod() {
+    if (!this.ac) return; const t = this.now;
+    this.sfxPerfect(true);
+    [0.9, 1.0, 1.1, 1.2, 1.3, 1.45].forEach((d, i) => this.drum(t + d, 0.6 + i * 0.12, this.sfx));
+    this.gong(t + 1.45, 1.0);
+    const g = this.ac.createGain(); g.gain.setValueAtTime(0.0001, t + 0.3); g.gain.exponentialRampToValueAtTime(0.14, t + 1.4); g.gain.exponentialRampToValueAtTime(0.0001, t + 3.6); g.connect(this.sfx);
+    [hz(0, 1), hz(3, 1), hz(5, 1), hz(7, 1), hz(10, 1)].forEach(f => [0.996, 1.004].forEach(k => {
+      const o = this.ac.createOscillator(); o.type = 'sine'; o.frequency.value = f * k; o.connect(g); o.start(t + 0.3); o.stop(t + 3.7);
+    }));
+    for (let i = 0; i < 14; i++) this.rin(t + 1.5 + i * 0.07, hz(10 + Math.floor(rand01() * 6), 1), 0.16);
+  }
   hyoshigi(t, v = 1) { // 拍子木の「カン」
     this._osc('sine', 2350, t, 0.07, this.sfx, 0.28 * v, 0.001, 2100, 0.05, 0.6);
     this._osc('sine', 3900, t, 0.03, this.sfx, 0.08 * v, 0.001);

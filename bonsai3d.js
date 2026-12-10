@@ -893,8 +893,15 @@ export function buildBonsai(style, spKey) {
       sw.t += dt;
       SWAY.uLag.value = sw.lag; SWAY.uFlutter.value = sw.fl; SWAY.uTime.value = sw.t;
     },
+    // 神正面で木全体が金色に輝く（葉の素材は共有なので 0 に戻すこと）
+    setGlow(k) {
+      const c = new THREE.Color(1.0, 0.6, 0.12).multiplyScalar(k * 0.38);
+      barkMat.emissive.copy(c);
+      for (const st of sets) st.mesh.material.emissive.copy(c).multiplyScalar(0.8);
+    },
     setBlush(b) { barkMat.emissive.setRGB(0.16 * b, 0.015 * b, 0.025 * b); },
     dispose() {
+      for (const st of sets) st.mesh.material.emissive.setRGB(0, 0, 0);
       for (const d of disp) d.dispose();
       for (const s of sets) s.mesh.dispose();
       for (const e of pot.extra) e.dispose();
@@ -1117,7 +1124,7 @@ export function createScene(canvas) {
 
   // ---- PERFECT の花吹雪 ----
   // 木の頂から噴き上がる花びらと、上から舞い落ちる花びら。神正面では金箔も混ざる
-  const PN = 520;
+  const PN = 760;
   const petalT = ctex(128, 128, (g) => {
     g.beginPath(); g.moveTo(64, 122);
     g.bezierCurveTo(10, 96, 8, 30, 40, 10); g.lineTo(64, 24); g.lineTo(88, 10);
@@ -1143,11 +1150,12 @@ export function createScene(canvas) {
     for (let i = 0; i < PN; i++) {
       const P = PP[i]; P.on = i < n; if (!P.on) continue;
       const burst = i < n * 0.5;
-      if (burst) { // 頂から噴き上がる
-        const a = rand(0, TAU), sp = rand(1.2, 3.4) * (god ? 1.3 : 1);
+      if (burst) { // 頂から噴き上がる（神正面は二段）
+        const second = god && i > n * 0.28;
+        const a = rand(0, TAU), sp = rand(1.2, 3.4) * (god ? 1.3 : 1) * (second ? 1.2 : 1);
         P.p.set(rand(-0.08, 0.08), top + rand(-0.05, 0.1), rand(-0.08, 0.08));
         P.v.set(Math.cos(a) * sp, rand(1.8, 3.6) * (god ? 1.2 : 1), Math.sin(a) * sp * 0.7 + 0.4);
-        P.age = -rand(0, 0.25);
+        P.age = second ? -rand(0.75, 0.95) : -rand(0, 0.25);
       } else { // 上から舞い落ちる（手前のものはボケる）
         P.p.set(rand(-Wh * 1.1, Wh * 1.1), cam.y + Hh * rand(0.95, 1.9), rand(-0.9, cam.dist * 0.6));
         P.v.set(rand(-0.15, 0.15), -rand(0.35, 0.7), rand(-0.05, 0.1));
@@ -1155,7 +1163,7 @@ export function createScene(canvas) {
       }
       P.life = rand(3.4, 4.8); P.s = rand(0.05, 0.08) * (Math.random() < 0.12 ? 1.4 : 1);
       P.ax.copy(randDir()); P.spin = rand(3, 9); P.ph = rand(0, TAU); P.q.setFromEuler(new THREE.Euler(rand(0, TAU), rand(0, TAU), 0));
-      const gold = god && Math.random() < 0.3;
+      const gold = god && Math.random() < 0.4;
       petals.setColorAt(i, pc.set(pick(gold ? GOLDS : PINKS)));
       if (gold) P.s *= 0.7;
     }
@@ -1231,6 +1239,7 @@ export function createScene(canvas) {
     },
     snapCamera(target) { cam.y = target.y; cam.dist = target.dist; this.updateCamera(target, 1); },
     celebrate,
+    punch() { cam.dist *= 0.86; }, // カメラが一瞬寄って、ゆっくり戻る
     render() {
       updateDust(performance.now() / 1000);
       updatePetals(performance.now() / 1000);

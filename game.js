@@ -150,11 +150,17 @@ function judge() {
   S.marker.visible = grade >= 3;
   r.judgeT = now(); r.fromTheta = G.theta;
   r.toTheta = G.theta - wrap(G.theta + r.offset); // 本当の正面へ回して見せる
-  stage.classList.remove('flash1', 'flash4'); $('chip').classList.remove('pop'); void stage.offsetWidth;
+  stage.classList.remove('flash1', 'flash4', 'godShake', 'godFlash'); $('chip').classList.remove('pop'); void stage.offsetWidth;
   const rays = $('rays'); rays.classList.remove('on', 'god');
+  $('halo').classList.remove('on'); $('godStamp').classList.remove('on');
+  if (grade === 1) { // 神正面：さらに後光・「神」の字・画面の揺れ・カメラの寄り・木が金色に輝く
+    $('godWord').textContent = tr('god'); void $('godStamp').offsetWidth;
+    $('halo').classList.add('on'); $('godStamp').classList.add('on');
+    stage.classList.add('godShake', 'godFlash'); S.punch(); r.godT0 = now();
+  }
   if (grade <= 2) { // PERFECT：光の放射・花吹雪・判定の文字が弾ける
     void rays.offsetWidth; rays.classList.add('on'); if (grade === 1) rays.classList.add('god');
-    stage.classList.add('flash1'); S.celebrate(grade === 1);
+    if (grade === 2) stage.classList.add('flash1'); S.celebrate(grade === 1);
     $('chip').classList.add('pop');
   }
   else if (grade === 4) stage.classList.add('flash4');
@@ -363,6 +369,7 @@ function updatePlay(dt) {
   if (r.judged) $('gaugeFill').style.width = '0%';
 
   // 落葉と赤面
+  if (r.godT0) { const gt = now() - r.godT0; r.bonsai.setGlow(gt > 3 ? 0 : Math.min(1, gt * 4) * (0.55 + 0.45 * Math.cos(gt * 7)) * Math.max(0, 1 - gt / 3)); if (gt > 3) r.godT0 = 0; }
   if (r.fallT0) { const ft = now() - r.fallT0; r.bonsai.updateFall(ft); r.bonsai.setBlush(Math.min(1, ft * 3) * Math.max(0, 1 - (ft - 1.6) * 2)); }
 
   // 搬出と次の盆栽

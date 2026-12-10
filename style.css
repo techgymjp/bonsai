@@ -53,6 +53,29 @@ h1 a{color:inherit;text-decoration:none;display:flex;align-items:baseline;gap:.5
 .rays.on{animation:rays 1.6s ease-out forwards}
 .rays.god{background:repeating-conic-gradient(from 0deg,rgba(255,215,106,.55) 0deg 6deg,rgba(255,255,255,.12) 6deg 9deg,rgba(255,215,106,0) 9deg 15deg);animation-duration:2.4s}
 @keyframes rays{0%{opacity:0;transform:translate(-50%,-50%) scale(.3) rotate(0)}15%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1.15) rotate(25deg)}}
+/* 神正面：後光の輪、金の「神」の字が墨しぶきと共に叩きつけられ、画面が揺れる */
+.halo{position:absolute;left:50%;top:40%;width:min(80%,560px);aspect-ratio:1;z-index:2;pointer-events:none;opacity:0;transform:translate(-50%,-50%);border-radius:50%;
+  background:radial-gradient(circle,transparent 38%,rgba(255,224,130,.0) 40%,rgba(255,224,130,.75) 45%,rgba(255,250,220,.9) 47%,rgba(255,214,100,.5) 50%,transparent 58%),
+             radial-gradient(circle,rgba(255,236,170,.35),transparent 62%);mix-blend-mode:screen}
+.halo.on{animation:halo 2.8s ease-out forwards}
+@keyframes halo{0%{opacity:0;transform:translate(-50%,-50%) scale(.2)}12%{opacity:1}60%{opacity:.85;transform:translate(-50%,-50%) scale(1.05)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.25)}}
+.godStamp{position:absolute;left:50%;top:44%;z-index:6;pointer-events:none;opacity:0;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center}
+.godStamp .k{font:900 min(46vmin,300px)/1 "Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;
+  background:linear-gradient(170deg,#fff6c8 10%,#ffd34d 40%,#c88a10 62%,#fff0a8 80%,#b67a08);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 18px rgba(255,200,60,.85)) drop-shadow(0 6px 0 rgba(60,20,0,.6))}
+.godStamp .t{margin-top:-.2em;padding:.15em .8em;font:800 clamp(18px,3.4vmin,30px)/1.2 "Shippori Mincho",serif;letter-spacing:.2em;color:#fff;background:#b0281c;border-radius:4px;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+.godStamp::before{content:"";position:absolute;left:50%;top:45%;width:150%;aspect-ratio:1;transform:translate(-50%,-50%);z-index:-1;
+  background:radial-gradient(circle at 30% 40%,rgba(20,12,8,.85) 0 7%,transparent 8%),radial-gradient(circle at 72% 30%,rgba(20,12,8,.8) 0 4%,transparent 5%),
+    radial-gradient(circle at 64% 70%,rgba(20,12,8,.8) 0 5%,transparent 6%),radial-gradient(circle at 22% 72%,rgba(20,12,8,.75) 0 3%,transparent 4%),
+    radial-gradient(circle at 84% 52%,rgba(20,12,8,.7) 0 2.5%,transparent 3.5%),radial-gradient(circle at 12% 30%,rgba(20,12,8,.7) 0 2%,transparent 3%),
+    radial-gradient(ellipse at 50% 50%,rgba(20,12,8,.78) 0 30%,transparent 46%)}
+.godStamp.on{animation:stamp 2.6s cubic-bezier(.2,.9,.3,1) forwards}
+@keyframes stamp{0%{opacity:0;transform:translate(-50%,-50%) scale(3.2) rotate(-8deg);filter:blur(8px)}
+  14%{opacity:1;transform:translate(-50%,-50%) scale(.92) rotate(0);filter:none}20%{transform:translate(-50%,-50%) scale(1.04)}26%{transform:translate(-50%,-50%) scale(1)}
+  80%{opacity:1;transform:translate(-50%,-50%) scale(1.02)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.1)}}
+.stage.godShake canvas{animation:shake .55s cubic-bezier(.3,.6,.4,1) .3s}
+@keyframes shake{0%,100%{transform:none}15%{transform:translate(-9px,6px)}30%{transform:translate(8px,-7px)}45%{transform:translate(-6px,-4px)}60%{transform:translate(5px,4px)}80%{transform:translate(-2px,1px)}}
+.stage.godFlash::before{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:radial-gradient(circle,rgba(255,255,240,.95),rgba(255,214,100,.7) 50%,rgba(255,190,60,.3));animation:flash .9s ease-out forwards}
 .chip.pop b{display:inline-block;animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
 @keyframes pop{from{transform:scale(2.2)}to{transform:scale(1)}}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -150,7 +173,7 @@ h1 a{color:inherit;text-decoration:none;display:flex;align-items:baseline;gap:.5
 }
 /* 横向きで高さが低い画面では副題を隠し、上の欄が2段に折り返さないようにする */
 @media(orientation:landscape) and (max-height:500px){h1 span{display:none}}
-@media(prefers-reduced-motion:reduce){.rays.on{animation:none}
+@media(prefers-reduced-motion:reduce){.rays.on,.halo.on{animation:none}.stage.godShake canvas{animation:none}
   .chip.show,.levelTag.boss{animation:none!important}
   .chip.show{opacity:1}
 }
