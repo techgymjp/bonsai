@@ -123,6 +123,51 @@ function beginRound(r) {
 }
 
 // 4 拍目の瞬間の向きで判定する
+// 墨しぶき：毎回ちがう形。不規則な墨だまり、尖った跳ね、外へ細くなる飛沫の列、霧状の細かな点
+function drawInk(cv) {
+  const g = cv.getContext('2d'), W = cv.width, C = W / 2, R0 = W * 0.25;
+  g.clearRect(0, 0, W, W);
+  const ink = () => '#120b07'; // 重なりが透けないよう不透明で描き、全体の濃さは CSS で調整
+  // 墨だまり（輪郭をいくつかの波で揺らす）
+  const waves = Array.from({ length: 6 }, (_, i) => [rand(0.04, 0.12) / (1 + i * 0.4), Math.floor(rand(2, 9)) + i * 2, rand(0, TAU)]);
+  g.fillStyle = ink(); g.beginPath();
+  for (let k = 0; k <= 240; k++) {
+    const a = k / 240 * TAU;
+    let r = R0 * (1 + waves.reduce((v, [amp, f, ph]) => v + amp * Math.sin(a * f + ph), 0));
+    const x = C + Math.cos(a) * r, y = C + Math.sin(a) * r * 0.92;
+    k ? g.lineTo(x, y) : g.moveTo(x, y);
+  }
+  g.fill();
+  // 跳ね（根元が太く先が細い。少し曲がり、先に墨の玉が残る）
+  const ns = Math.floor(rand(6, 10));
+  for (let i = 0; i < ns; i++) {
+    const a = i / ns * TAU + rand(-0.3, 0.3), L = R0 * rand(1.15, 1.7), w = R0 * rand(0.08, 0.2), bend = rand(-0.25, 0.25);
+    const bx = C + Math.cos(a) * R0 * 0.75, by = C + Math.sin(a) * R0 * 0.7;
+    const tx = C + Math.cos(a + bend * 0.3) * L, ty = C + Math.sin(a + bend * 0.3) * L, nx = -Math.sin(a), ny = Math.cos(a);
+    const mx = (bx + tx) / 2 + nx * R0 * bend * 0.3, my = (by + ty) / 2 + ny * R0 * bend * 0.3;
+    g.beginPath(); g.moveTo(bx + nx * w, by + ny * w);
+    g.quadraticCurveTo(mx + nx * w * 0.45, my + ny * w * 0.45, tx, ty);
+    g.quadraticCurveTo(mx - nx * w * 0.45, my - ny * w * 0.45, bx - nx * w, by - ny * w);
+    g.fill();
+    const k = rand(0.4, 0.7); g.beginPath(); g.ellipse(tx + Math.cos(a) * w * 0.9, ty + Math.sin(a) * w * 0.9, w * k, w * k * rand(0.7, 0.95), a, 0, TAU); g.fill();
+  }
+  // 飛沫の列（外へ行くほど小さく、細長く）
+  for (let i = 0; i < 12; i++) {
+    const a0 = rand(0, TAU); let d = R0 * rand(1.05, 1.4), s = R0 * rand(0.04, 0.1), n = 0;
+    while (d < W * 0.48 && s > 1 && n++ < 5) {
+      const a = a0 + rand(-0.08, 0.08);
+      g.beginPath();
+      g.ellipse(C + Math.cos(a) * d, C + Math.sin(a) * d, s * rand(1.2, 2.2), s * rand(0.7, 1), a + rand(-0.2, 0.2), 0, TAU); g.fill();
+      d += s * rand(2, 7) + R0 * rand(0, 0.15); s *= rand(0.45, 0.85);
+    }
+  }
+  // 霧状の細かな点
+  for (let i = 0; i < 420; i++) {
+    const a = rand(0, TAU), d = R0 * (0.95 + Math.pow(Math.random(), 1.8) * 1.0), s = rand(0.6, 2.8) * (W / 640);
+    g.beginPath(); g.arc(C + Math.cos(a) * d, C + Math.sin(a) * d, s, 0, TAU); g.fill();
+  }
+}
+
 function judge() {
   const r = G.round; if (!r || r.judged) return;
   r.judged = true;
@@ -154,7 +199,7 @@ function judge() {
   const rays = $('rays'); rays.classList.remove('on', 'god');
   $('halo').classList.remove('on'); $('godStamp').classList.remove('on');
   if (grade === 1) { // 神正面：さらに後光・「神」の字・画面の揺れ・カメラの寄り・木が金色に輝く
-    $('godWord').textContent = tr('god'); void $('godStamp').offsetWidth;
+    $('godWord').textContent = tr('god'); drawInk($('ink')); void $('godStamp').offsetWidth;
     $('halo').classList.add('on'); $('godStamp').classList.add('on');
     stage.classList.add('godShake', 'godFlash'); S.punch(); r.godT0 = now();
   }
@@ -387,3 +432,5 @@ function updatePlay(dt) {
 
 refreshTexts();
 requestAnimationFrame(frame);
+// 開発用（?debug を付けたときだけ）
+if (/[?&]debug\b/.test(location.search)) window.__bonsai = { drawInk };
