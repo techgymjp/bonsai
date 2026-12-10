@@ -63,7 +63,7 @@ Play Console の「ストアの掲載情報」に貼り付けて使います。�
 ・BAD を出しても、広告を見ればその鉢をやり直せる（1ゲーム5回まで）
 ・「盆栽見習い」から「盆栽名人」までの称号
 ・結果をシェア
-・日本語・英語・イタリア語・オランダ語・ドイツ語・スペイン語
+・日本語・英語・イタリア語・オランダ語・ドイツ語・スペイン語・フランス語
 ```
 
 ---
@@ -120,5 +120,5 @@ Taiko, koto, sho, shinobue and rin, synthesized in real time. The tempo rises wi
 - After a BAD, watch an ad to retry that pot (up to 5 times per game)
 - Titles from "Bonsai Apprentice" to "Bonsai Master"
 - Share your score
-- Japanese, English, Italian, Dutch, German and Spanish
+- Japanese, English, Italian, Dutch, German, Spanish and French
 ```

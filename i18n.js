@@ -1,5 +1,5 @@
-// 多言語テキスト（ja / en / it / nl / de / es）
-export const LANGS = ['ja', 'en', 'it', 'nl', 'de', 'es'];
+// 多言語テキスト（ja / en / it / nl / de / es / fr）
+export const LANGS = ['ja', 'en', 'it', 'nl', 'de', 'es', 'fr'];
 
 const D = {
   ja: {
@@ -235,6 +235,45 @@ const D = {
     hBoss: 'Jefes: Kengai y Bunjin', hBossText: 'Más adelante llegan girando a gran velocidad un Kengai (cascada) cuyas ramas cuelgan por debajo de la maceta, o un flaco Bunjin (literati) cuyo frente desconcierta a cualquier novato. Toca para agarrar la plataforma y encuentra el frente. En el Kengai, el frente muestra la cascada de perfil; en el Bunjin, las curvas del tronco. Los jefes puntúan doble.',
     hLife: 'Hojas (vidas)', hLifeText: 'Con un BAD el bonsái pierde todas sus hojas y tú pierdes una hoja. Si pierdes las 3, se acaba la partida. Cada 10 combo vuelve a crecer una hoja. El ritmo sube con cada maceta.',
     dgFront: 'Frente', dgViewer: 'Observador', dgFirst: 'Primera rama', dgRoots: 'Raíces', dgApex: 'El ápice se inclina', dgTop: 'Visto desde arriba'
+  },
+  fr: {
+    log: 'Carnet de contemplation', sub: 'Regarde-moi de face !', score: 'Score', combo: 'Combo', leaves: 'Feuilles', master: 'Maître',
+    catch: 'De face en 3 secondes !', start: 'Commencer', howtoLink: 'Comment jouer', best: 'Record personnel : {n}',
+    lead: 'Les bonsaïs arrivent un à un sur un plateau tournant. Faites-les tourner d\'un glissement pour que leur <b>face</b> soit tournée vers vous au 4<sup>e</sup> coup de tambour.',
+    endSmall: 'Vos bonsaïs sont complètement dégarnis. Score final', again: 'Rejouer', copy: 'Copier', copied: 'Copié !',
+    shareTitle: 'Partager le résultat', shareMore: 'Plus',
+    decide: 'Voici la face !', help: 'Glissez pour tourner · touchez pour arrêter (sur PC, les touches ← → marchent aussi)',
+    level: 'Bonsaï n° {n}', boss: 'BOSS', bossIntro: '{name} arrive en tournant à toute vitesse !',
+    err: 'Écart de {d}°', god: 'DIVIN', godSub: 'Pas même 0,1° d\'écart. Le maître a versé une larme.',
+    perfectSub: 'Une face parfaite. Le maître a hoché la tête en silence.', goodSub: 'Pas mal, mais il est un peu de dos.', goodSub2: 'Pas mal, mais il est un peu de biais.',
+    badSub: 'Montrer son DERRIÈRE à vos invités ?! Quelle audace !', badFx: '(Le bonsaï a eu si honte qu\'il a perdu toutes ses feuilles.)',
+    bonus: '10 combos ! Une feuille a repoussé', timeUp: 'Temps écoulé',
+    ranks: ['Apprenti bonsaï', 'Marchand de plantes de foire', 'Amateur de bonsaï', 'Artisan du bonsaï', 'Grand maître du bonsaï'],
+    endDetail: 'Divin {g}  PERFECT {p}  GOOD {o}  NOT BAD {nb}  BAD {b}\nCombo max {c}  Bonsaïs contemplés {n}',
+    shareText: 'J\'ai fait {s} points à BONSAÏ : Regarde-moi de face ! Titre : « {r} », combo max {c}',
+    lines: {
+      start: ['Regarde-moi de face !', 'Où est ma face ?', 'Regarde mes racines !', 'Ma première branche dit tout !', 'Regarde comme mon tronc s\'élève !', 'Vite, je fane !'],
+      back: ['Hé, ne regarde pas mes fesses !', 'Ça, c\'est mon dos !', 'Pas par-derrière !'],
+      perfect: ['…Tu as compris.', 'C\'est ça. C\'est le vrai moi.', 'Hmph. Splendide.'],
+      good: ['Presque, encore un effort !', 'Bon… ça ira.', 'Mon profil est pas mal non plus, hein ?'],
+      bad: ['Ne regarde paaas !', 'Q-quelle honte… !', 'Je n\'oserai plus me montrer…'],
+      kengai: ['Admire ma cascade !', 'Pardon, je descends la falaise !'],
+      bunjin: ['Comprends-tu l\'élégance ?', 'Le vide, c\'est la beauté…']
+    },
+    sp: { kuromatsu: 'Pin noir du Japon', akamatsu: 'Pin rouge du Japon', goyo: 'Pin blanc du Japon', shimpaku: 'Genévrier shimpaku', momiji: 'Érable du Japon', satsuki: 'Azalée satsuki' },
+    st: { moyogi: 'Moyogi (droit informel)', chokkan: 'Chokkan (droit formel)', shakan: 'Shakan (penché)', sokan: 'Sokan (double tronc)', kengai: 'Kengai (cascade)', hankengai: 'Han-kengai (semi-cascade)', bunjin: 'Bunjin (lettré)' },
+    hTitle: 'Comment jouer', hBack: 'Retour au jeu', hPlay: 'Jouer',
+    hGoal: 'But', hGoalText: 'Chaque bonsaï a une « face ». La présenter correctement est la première règle de l\'étiquette du bonsaï, et ce qui compte le plus pour les amateurs. Faites tourner chaque bonsaï qui arrive sur le plateau et arrêtez-le face à vous avant la fin du temps (4 temps).',
+    hCtrl: 'Commandes', hCtrlList: ['Glissez le bonsaï vers la gauche ou la droite pour le faire tourner', 'Touchez pour attraper le plateau et l\'arrêter', 'L\'angle est jugé au moment du 4e coup de tambour. Il n\'y a pas de bouton de validation', 'Sur PC, les touches ← → le font aussi tourner (maintenez Maj pour affiner)'],
+    hFront: 'Comment trouver la face', hFrontIntro: 'Cherchez ces indices.',
+    tip1: '<b>Happō-nebari (étalement des racines)</b> les racines s\'étalent fortement dans toutes les directions, surtout à gauche, à droite et vers vous',
+    tip2: '<b>Tachiagari (départ du tronc)</b> les courbes du tronc sont bien visibles et la tête s\'incline légèrement vers vous',
+    tip3: '<b>Ichi-no-eda (première branche)</b> la branche la plus basse part à gauche ou à droite, jamais droit vers l\'observateur',
+    tip4: '<b>Ne vous fiez pas au pot</b> les pots sont ronds ou hexagonaux et n\'ont pas de face. Jugez uniquement d\'après l\'arbre',
+    hJudge: 'Jugement', hJudgeIntro: 'Vous êtes jugé sur le nombre de degrés d\'écart avec la vraie face.',
+    hBoss: 'Manches boss : Kengai et Bunjin', hBossText: 'Plus tard arrivent en tournant à toute vitesse un Kengai (cascade) dont les branches pendent sous le pot, ou un Bunjin (lettré) élancé dont la face déroute tout amateur. Touchez pour attraper le plateau, puis trouvez la face. Pour un Kengai, la face montre la cascade de profil ; pour un Bunjin, elle montre les courbes du tronc. Les boss rapportent le double.',
+    hLife: 'Feuilles (vies)', hLifeText: 'Un BAD fait tomber toutes les feuilles du bonsaï, et vous perdez une feuille. Perdez les 3 et la partie est finie. Tous les 10 combos, une feuille repousse. Le tempo augmente à chaque pot.',
+    dgFront: 'Face', dgViewer: 'Observateur', dgFirst: 'Première branche', dgRoots: 'Racines', dgApex: 'La tête s\'incline', dgTop: 'Vu du dessus'
   }
 };
 
@@ -251,7 +290,9 @@ const APP_TEXT = {
   de: { paused: 'Pause', resume: 'Weiter', toTitle: 'Titel', share: 'Teilen', privacy: 'Datenschutzerklärung', adPrivacy: 'Werbeeinstellungen',
     redoQ: 'Diesen Topf noch einmal?', redoWatch: 'Werbung ansehen und wiederholen', redoNext: 'Weiter', redoNote: 'Bis zu {m}-mal pro Spiel (noch {n})', redoUsed: '{n}× wiederholt' },
   es: { paused: 'En pausa', resume: 'Reanudar', toTitle: 'Título', share: 'Compartir', privacy: 'Política de privacidad', adPrivacy: 'Configuración de anuncios',
-    redoQ: '¿Repetir esta maceta?', redoWatch: 'Ver un anuncio para repetir', redoNext: 'Continuar', redoNote: 'Hasta {m} veces por partida (quedan {n})', redoUsed: '{n} repeticiones' }
+    redoQ: '¿Repetir esta maceta?', redoWatch: 'Ver un anuncio para repetir', redoNext: 'Continuar', redoNote: 'Hasta {m} veces por partida (quedan {n})', redoUsed: '{n} repeticiones' },
+  fr: { paused: 'En pause', resume: 'Reprendre', toTitle: 'Titre', share: 'Partager', privacy: 'Politique de confidentialité', adPrivacy: 'Paramètres des annonces',
+    redoQ: 'Rejouer ce pot ?', redoWatch: 'Regarder une pub pour rejouer', redoNext: 'Continuer', redoNote: 'Jusqu\'à {m} fois par partie (encore {n})', redoUsed: '{n} rejouées' }
 };
 for (const l of Object.keys(APP_TEXT)) Object.assign(D[l], APP_TEXT[l]);
 
