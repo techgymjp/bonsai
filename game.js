@@ -39,7 +39,8 @@ function showBest() { $('best').textContent = best ? tr('best', { n: fmtInt(best
 const nameOf = r => `${tr('sp.' + r.sp)} · ${tr('st.' + r.style)}`;
 const tagOf = r => (r.boss ? tr('boss') + ' · ' : '') + tr('level', { n: r.n + 1 }) + ' · ' + nameOf(r);
 function setBeats(P) { $('beats').innerHTML = Array.from({ length: P }, (_, i) => `<i${i === P - 1 ? ' class="k"' : ''}></i>`).join(''); }
-const gradeName = g => (g === 1 ? tr('god') : ['', '', 'PERFECT', 'GOOD', 'BAD'][g]);
+// GOOD のうちズレが 15° 以上のものは NOT BAD と表示する（得点の計算は同じ）
+const gradeName = (g, err = 0) => (g === 1 ? tr('god') : g === 3 && err >= 15 ? 'NOT BAD' : ['', '', 'PERFECT', 'GOOD', 'BAD'][g]);
 const gradeSub = (g, err = 0) => (g === 1 ? tr('godSub') : g === 2 ? tr('perfectSub') : g === 3 ? tr(err < 15 ? 'goodSub2' : 'goodSub') : tr('badSub') + ' ' + tr('badFx'));
 
 function chip(cls, html) {
@@ -142,7 +143,7 @@ function judge() {
   hud();
 
   // プレイ中は短い表示だけ（コメントは結果画面で）
-  chip('g' + grade, `<b>${gradeName(grade)}</b><span>${fmtDeg(err)}°</span>${add ? `<span>+${fmtInt(add)}</span>` : ''}${bonus ? '<span class="leaf"></span>' : ''}`);
+  chip('g' + grade, `<b>${gradeName(grade, err)}</b><span>${fmtDeg(err)}°</span>${add ? `<span>+${fmtInt(add)}</span>` : ''}${bonus ? '<span class="leaf"></span>' : ''}`);
   [null, () => snd.sfxGod(), () => snd.sfxPerfect(), () => snd.sfxGood(), () => snd.sfxBad()][grade]();
   if (bonus) setTimeout(() => snd.sfxBonus(), 500);
   if (grade === 4) { r.bonsai.startFall(); r.fallT0 = now(); }
@@ -176,7 +177,8 @@ function fillEnd() {
   $('total').textContent = fmtInt(G.score);
   $('rank').textContent = rankOf(G.score);
   const c = G.counts;
-  $('endDetail').textContent = tr('endDetail', { g: c[1], p: c[2], o: c[3], b: c[4], c: G.maxCombo, n: G.log.length });
+  const nb = G.log.filter(L => L.grade === 3 && L.err >= 15).length;
+  $('endDetail').textContent = tr('endDetail', { g: c[1], p: c[2], o: c[3] - nb, nb, b: c[4], c: G.maxCombo, n: G.log.length });
   const text = shareText(), url = gameUrl(), e = encodeURIComponent;
   $('shX').href = `https://twitter.com/intent/tweet?text=${e(text)}&url=${e(url)}&hashtags=${e('盆栽俺の正面を見ろ')}`;
   $('shLine').href = `https://social-plugins.line.me/lineit/share?url=${e(url)}&text=${e(text)}`;
@@ -187,7 +189,7 @@ function fillEnd() {
   for (const L of G.log) {
     const li = document.createElement('li'); li.className = 'g' + L.grade;
     const h = document.createElement('div'); h.className = 'lh';
-    const g = document.createElement('b'); g.textContent = gradeName(L.grade);
+    const g = document.createElement('b'); g.textContent = gradeName(L.grade, L.err);
     const d = document.createElement('span'); d.className = 'num'; d.textContent = `${fmtDeg(L.err)}°`;
     const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = `${L.boss ? tr('boss') + ' · ' : ''}${tr('level', { n: L.n + 1 })} · ${tr('sp.' + L.sp)} · ${tr('st.' + L.style)}`;
     h.append(g, d, nm);

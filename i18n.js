@@ -15,7 +15,7 @@ const D = {
     badSub: '客人に『お尻』を向けるとは何事か！', badFx: '（盆栽は恥ずかしさのあまり葉を全部落とした）',
     bonus: '10コンボ！ 葉が1枚戻った', timeUp: '時間切れ',
     ranks: ['盆栽見習い', '縁日の植木屋', '盆栽愛好家', '盆栽職人', '盆栽名人'],
-    endDetail: '神正面 {g}　PERFECT {p}　GOOD {o}　BAD {b}\n最大コンボ {c}　鑑賞した鉢 {n}',
+    endDetail: '神正面 {g}　PERFECT {p}　GOOD {o}　NOT BAD {nb}　BAD {b}\n最大コンボ {c}　鑑賞した鉢 {n}',
     shareText: '盆栽 俺の正面を見ろ で {s}点！ 称号「{r}」 最大{c}コンボ',
     lines: {
       start: ['俺の正面を見ろ！', '正面はどっちだ？', '根張りを見ろ、根張りを！', '一の枝で分かるだろ！', '立ち上がりを見ろ！', '早くしろ、枯れるぞ'],
@@ -54,7 +54,7 @@ const D = {
     badSub: 'Showing your guests its BACKSIDE?! How dare you!', badFx: '(The bonsai was so embarrassed it dropped every leaf.)',
     bonus: '10 combo! One leaf grew back', timeUp: "Time's up",
     ranks: ['Bonsai Apprentice', 'Festival Plant Seller', 'Bonsai Enthusiast', 'Bonsai Craftsman', 'Bonsai Grandmaster'],
-    endDetail: 'Divine {g}  PERFECT {p}  GOOD {o}  BAD {b}\nMax combo {c}  Bonsai viewed {n}',
+    endDetail: 'Divine {g}  PERFECT {p}  GOOD {o}  NOT BAD {nb}  BAD {b}\nMax combo {c}  Bonsai viewed {n}',
     shareText: 'I scored {s} in BONSAI: Look at My Front! Title: "{r}", max combo {c}',
     lines: {
       start: ['Look at my front!', 'Which way is my front?', 'Check my nebari, my roots!', 'My first branch says it all!', 'Look at how my trunk rises!', 'Hurry up, I am wilting!'],
@@ -93,7 +93,7 @@ const D = {
     badSub: 'Mostrare il SEDERE agli ospiti?! Che vergogna!', badFx: '(Il bonsai, per la vergogna, ha perso tutte le foglie.)',
     bonus: '10 combo! È ricresciuta una foglia', timeUp: 'Tempo scaduto',
     ranks: ['Apprendista bonsai', 'Venditore di piante alla sagra', 'Appassionato di bonsai', 'Artigiano del bonsai', 'Gran maestro del bonsai'],
-    endDetail: 'Divino {g}  PERFECT {p}  GOOD {o}  BAD {b}\nCombo massima {c}  Bonsai osservati {n}',
+    endDetail: 'Divino {g}  PERFECT {p}  GOOD {o}  NOT BAD {nb}  BAD {b}\nCombo massima {c}  Bonsai osservati {n}',
     shareText: 'Ho fatto {s} punti a BONSAI: Guardami di fronte! Titolo: "{r}", combo massima {c}',
     lines: {
       start: ['Guardami di fronte!', 'Da che parte è il mio fronte?', 'Guarda il nebari, le radici!', 'Il primo ramo dice tutto!', 'Guarda come sale il tronco!', 'Sbrigati, sto appassendo!'],
@@ -132,7 +132,7 @@ const D = {
     badSub: 'Je gasten de KONT laten zien?! Schandalig!', badFx: '(De bonsai schaamde zich zo dat hij al zijn blad liet vallen.)',
     bonus: '10 combo! Er is een blad teruggegroeid', timeUp: 'Tijd is om',
     ranks: ['Bonsai-leerling', 'Plantenverkoper op de kermis', 'Bonsai-liefhebber', 'Bonsai-vakman', 'Bonsai-grootmeester'],
-    endDetail: 'Goddelijk {g}  PERFECT {p}  GOOD {o}  BAD {b}\nHoogste combo {c}  Bekeken bonsai {n}',
+    endDetail: 'Goddelijk {g}  PERFECT {p}  GOOD {o}  NOT BAD {nb}  BAD {b}\nHoogste combo {c}  Bekeken bonsai {n}',
     shareText: 'Ik scoorde {s} in BONSAI: Kijk me recht aan! Titel: "{r}", hoogste combo {c}',
     lines: {
       start: ['Kijk me recht aan!', 'Waar is mijn voorkant?', 'Kijk naar mijn nebari, mijn wortels!', 'Mijn eerste tak zegt genoeg!', 'Kijk hoe mijn stam oprijst!', 'Schiet op, ik verwelk!'],
@@ -171,7 +171,7 @@ const D = {
     badSub: 'Den Gästen den HINTERN zeigen?! Unerhört!', badFx: '(Der Bonsai schämte sich so sehr, dass er alle Blätter abwarf.)',
     bonus: '10er-Combo! Ein Blatt ist nachgewachsen', timeUp: 'Zeit abgelaufen',
     ranks: ['Bonsai-Lehrling', 'Pflanzenhändler vom Volksfest', 'Bonsai-Liebhaber', 'Bonsai-Handwerker', 'Bonsai-Großmeister'],
-    endDetail: 'Göttlich {g}  PERFECT {p}  GOOD {o}  BAD {b}\nMax. Combo {c}  Betrachtete Bonsai {n}',
+    endDetail: 'Göttlich {g}  PERFECT {p}  GOOD {o}  NOT BAD {nb}  BAD {b}\nMax. Combo {c}  Betrachtete Bonsai {n}',
     shareText: 'Ich habe {s} Punkte in BONSAI: Sieh mich von vorne an! Titel: „{r}“, max. Combo {c}',
     lines: {
       start: ['Sieh mich von vorne an!', 'Wo ist meine Front?', 'Schau auf mein Nebari, die Wurzeln!', 'Mein erster Ast verrät alles!', 'Sieh, wie mein Stamm aufsteigt!', 'Beeil dich, ich welke!'],
@@ -210,7 +210,7 @@ const D = {
     badSub: '¡¿Enseñar el TRASERO a los invitados?! ¡Qué vergüenza!', badFx: '(El bonsái pasó tanta vergüenza que se le cayeron todas las hojas.)',
     bonus: '¡10 combo! Ha vuelto a crecer una hoja', timeUp: 'Se acabó el tiempo',
     ranks: ['Aprendiz de bonsái', 'Vendedor de plantas de feria', 'Aficionado al bonsái', 'Artesano del bonsái', 'Gran maestro del bonsái'],
-    endDetail: 'Divino {g}  PERFECT {p}  GOOD {o}  BAD {b}\nCombo máximo {c}  Bonsáis vistos {n}',
+    endDetail: 'Divino {g}  PERFECT {p}  GOOD {o}  NOT BAD {nb}  BAD {b}\nCombo máximo {c}  Bonsáis vistos {n}',
     shareText: '¡He sacado {s} puntos en BONSAI: Mírame de frente! Título: «{r}», combo máximo {c}',
     lines: {
       start: ['¡Mírame de frente!', '¿Dónde está mi frente?', '¡Mira mi nebari, mis raíces!', '¡Mi primera rama lo dice todo!', '¡Mira cómo sube mi tronco!', '¡Date prisa, que me marchito!'],
