@@ -1,4 +1,4 @@
-import { buildBonsai, createScene, STYLE_SPECIES } from './bonsai3d.js';
+import { buildBonsai, createScene, STYLE_SPECIES, withSeed } from './bonsai3d.js';
 import { Sound } from './audio.js';
 import { lang, setLang, tr, applyI18n, fmtDeg, fmtInt } from './i18n.js';
 
@@ -8,6 +8,16 @@ const rand = (a, b) => a + Math.random() * (b - a);
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const wrap = a => { a = (a + Math.PI) % TAU; if (a < 0) a += TAU; return a - Math.PI; };
 const ease = t => 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3);
+
+// ---------------- アプリ（Android）----------------
+// Capacitor のアプリの中で動いているときだけ、戻るボタン・シェア・広告を使う（Web 版では何もしない）
+const cap = window.Capacitor;
+const NATIVE = !!(cap && cap.isNativePlatform && cap.isNativePlatform());
+const plugin = name => (NATIVE && cap.Plugins ? cap.Plugins[name] || null : null);
+const Ads = window.Ads || { available: false, canReward: false, showing: false, privacyOptionsRequired: false, initDone: Promise.resolve(),
+  showInterstitial: async () => {}, showRewarded: async () => 'unavailable', setBanner() {}, showPrivacyOptions: async () => {} };
+const REDO_DELAY = 2.6, REDO_WAIT = 6, REDO_MAX = 5; // 失敗から何秒後にやり直しを聞くか・何秒待つか・1ゲームの上限
+if (NATIVE) document.body.classList.add('app');
 
 const stage = $('stage'), cv = $('cv');
 const snd = new Sound();
@@ -23,7 +33,8 @@ const G = {
   score: 0, combo: 0, maxCombo: 0, lives: 3,
   counts: [0, 0, 0, 0, 0], log: [],
   theta: 0, vel: 0, dragging: false, keyDir: 0, keySlow: false,
-  fakeT: 0, round: null, sched: null
+  fakeT: 0, round: null, sched: null,
+  paused: false, redo: null, redos: 0, practice: false
 };
 const now = () => (snd.ac ? snd.ac.currentTime : G.fakeT);
 let best = 0;
@@ -57,6 +68,8 @@ function refreshTexts() {
   showBest(); hud();
   if (G.round) $('levelTag').textContent = tagOf(G.round);
   if (G.mode === 'end') fillEnd();
+  $('privacyLink').href = lang === 'ja' ? 'https://techgym.jp/privacy-policy/' : 'https://techgym.jp/privacy-policy-en/';
+  if (G.redo && !$('redo').hidden) $('redoNote').textContent = tr('redoNote', { m: REDO_MAX, n: REDO_MAX - G.redos });
 }
 
 // ---------------- ラウンド生成 ----------------
@@ -71,7 +84,7 @@ function makeRound(n, t0) {
   const sp = pick(STYLE_SPECIES[style]);
   const spinDir = Math.random() < 0.5 ? 1 : -1;
   return {
-    n, t0, bl: bplOf(n), P: boss ? 6 : 4, boss, style, sp,
+    n, t0, bl: bplOf(n), P: boss ? 6 : 4, boss, style, sp, seed: Math.floor(Math.random() * 4294967296),
     offset: rand(50, 310) / DEG,
     vel0: boss ? spinDir * rand(9, 12) : (n >= 4 ? spinDir * Math.min(5, rand(1.5, 2 + n * 0.15)) : 0),
     free: boss, judged: false, grade: 0, err: 0,
@@ -85,7 +98,7 @@ function ensureNext(r) {
 }
 function prepare(r) {
   if (r.bonsai) return;
-  r.bonsai = buildBonsai(r.style, r.sp);
+  r.bonsai = withSeed(r.seed, () => buildBonsai(r.style, r.sp)); // やり直しで同じ木をもう一度作れるよう種を固定
   if (r.boss) { // ボスは高速で回るので、垂れた枝や台の脚が切れないよう少し引いて映す
     const b = r.bonsai.bounds; b.R *= 1.12; b.minY = Math.min(b.minY - 0.1, -0.04); b.maxY += 0.04;
   }
@@ -94,12 +107,18 @@ function prepare(r) {
 // ---------------- 進行 ----------------
 function startGame() {
   snd.init();
-  if (snd.ac && snd.ac.state === 'suspended') snd.ac.resume();
-  Object.assign(G, { mode: 'play', score: 0, combo: 0, maxCombo: 0, lives: 3, counts: [0, 0, 0, 0, 0], log: [] });
-  $('titlePanel').hidden = true; $('endPanel').hidden = true;
-  hud();
+  dropRounds();
+  Object.assign(G, { mode: 'play', score: 0, combo: 0, maxCombo: 0, lives: 3, counts: [0, 0, 0, 0, 0], log: [], paused: false, redo: null, redos: 0 });
+  syncAudio();
+  $('titlePanel').hidden = true; $('endPanel').hidden = true; $('pauseMenu').hidden = true; $('redo').hidden = true;
+  hud(); updateBanner();
   snd.sfxStart();
-  let lv0 = 0; try { lv0 = Math.max(0, +new URLSearchParams(location.search).get('lv') || 0); } catch (e) { /* ignore */ }
+  let lv0 = 0;
+  // web-only:start
+  // 開発用：?lv=N で途中の鉢から始める（この得点は自己ベストに残さない）
+  try { lv0 = Math.max(0, Math.floor(+new URLSearchParams(location.search).get('lv') || 0)); } catch (e) { /* ignore */ }
+  // web-only:end
+  G.practice = lv0 > 0;
   const r = makeRound(lv0, now() + 1.1);
   prepare(r);
   G.sched = { round: r, idx: -4, time: r.t0 - r.bl };
@@ -171,6 +190,9 @@ function drawInk(cv) {
 function judge() {
   const r = G.round; if (!r || r.judged) return;
   r.judged = true;
+  r.snap = { score: G.score, combo: G.combo, maxCombo: G.maxCombo, lives: G.lives, counts: G.counts.slice(), logLen: G.log.length };
+  r.judgeW = performance.now();
+  $('beats').querySelectorAll('i').forEach(el => el.classList.add('on'));
   G.vel = 0; G.dragging = false; G.keyDir = 0; stage.classList.remove('dragging');
   const err = Math.abs(wrap(G.theta + r.offset)) * DEG;
   const grade = err < 1 ? 1 : err < 6 ? 2 : err < 25 ? 3 : 4;
@@ -215,7 +237,8 @@ function endGame() {
   G.mode = 'end';
   G.round = null; G.sched = null;
   stage.classList.remove('bossMode');
-  if (G.score > best) { best = G.score; try { localStorage.setItem('bonsai-front-best', String(best)); } catch (e) { /* ignore */ } }
+  updateBanner();
+  if (!G.practice && G.score > best) { best = G.score; try { localStorage.setItem('bonsai-front-best', String(best)); } catch (e) { /* ignore */ } }
   snd.sfxGameOver();
   chip('', '');
   fillEnd();
@@ -227,7 +250,7 @@ function endGame() {
 }
 
 function rankOf(s) { const th = [0, 6000, 18000, 40000, 80000]; let i = 0; th.forEach((v, k) => { if (s >= v) i = k; }); return tr('ranks')[i]; }
-const shareText = () => tr('shareText', { s: fmtInt(G.score), r: rankOf(G.score), c: G.maxCombo });
+const shareText = () => tr('shareText', { s: fmtInt(G.score), r: rankOf(G.score), c: G.maxCombo }) + (G.redos ? ` (${tr('redoUsed', { n: G.redos })})` : '');
 // シェアで共有するのはゲームの紹介記事（そこからゲームへ遷移できる）
 const SHARE_URL = 'https://techgym.jp/column/claude-code-game-bonsai/';
 const gameUrl = () => SHARE_URL;
@@ -237,12 +260,12 @@ function fillEnd() {
   $('rank').textContent = rankOf(G.score);
   const c = G.counts;
   const nb = G.log.filter(L => L.grade === 3 && L.err >= 15).length;
-  $('endDetail').textContent = tr('endDetail', { g: c[1], p: c[2], o: c[3] - nb, nb, b: c[4], c: G.maxCombo, n: G.log.length });
+  $('endDetail').textContent = tr('endDetail', { g: c[1], p: c[2], o: c[3] - nb, nb, b: c[4], c: G.maxCombo, n: G.log.length }) + (G.redos ? '　' + tr('redoUsed', { n: G.redos }) : '');
   const text = shareText(), url = gameUrl(), e = encodeURIComponent;
   $('shX').href = `https://twitter.com/intent/tweet?text=${e(text)}&url=${e(url)}&hashtags=${e('盆栽俺の正面を見ろ')}`;
   $('shLine').href = `https://social-plugins.line.me/lineit/share?url=${e(url)}&text=${e(text)}`;
   $('shFb').href = `https://www.facebook.com/sharer/sharer.php?u=${e(url)}`;
-  $('shNative').hidden = !navigator.share;
+  $('shNative').hidden = !navigator.share && !plugin('Share');
   // 鑑賞記録：鉢ごとの判定とコメント
   const ol = $('log'); ol.innerHTML = '';
   for (const L of G.log) {
@@ -259,7 +282,7 @@ function fillEnd() {
 }
 
 // ---------------- 入力（フリックのみ。PC は ← → キーも可） ----------------
-const canInput = () => G.mode === 'play' && G.round && !G.round.judged && (now() - G.round.t0) / G.round.bl > -0.6;
+const canInput = () => G.mode === 'play' && !G.paused && !G.redo && G.round && !G.round.judged && (now() - G.round.t0) / G.round.bl > -0.6;
 let lastX = 0, lastT = 0, lastMove = 0;
 stage.addEventListener('pointerdown', e => {
   if (e.target.closest('button, a, select, .panel')) return;
@@ -289,15 +312,23 @@ const release = () => {
 stage.addEventListener('pointerup', release);
 stage.addEventListener('pointercancel', release);
 
-$('startBtn').addEventListener('click', startGame);
-$('againBtn').addEventListener('click', startGame);
+// アプリでは、遊び始め・もう一度・タイトルへ戻る・再開のたびに全画面広告を挟む
+$('startBtn').addEventListener('click', () => { snd.init(); withInterstitial(startGame); });
+$('againBtn').addEventListener('click', () => { snd.init(); withInterstitial(startGame); });
+$('endTitle').addEventListener('click', () => withInterstitial(goTitle));
+$('pauseResume').addEventListener('click', resumeGame);
+$('pauseTitle').addEventListener('click', () => withInterstitial(goTitle));
+$('redoWatch').addEventListener('click', redoWatch);
+$('redoNext').addEventListener('click', redoSkip);
 
 window.addEventListener('keydown', e => {
   if (e.target.tagName === 'SELECT') return;
   if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
     e.preventDefault();
     if (canInput()) { G.keyDir = e.key === 'ArrowLeft' ? -1 : 1; G.keySlow = e.shiftKey; G.vel = 0; G.round.free = false; }
-  } else if ((e.key === ' ' || e.key === 'Enter') && G.mode !== 'play') {
+  } else if ((e.key === 'Escape' || e.key === 'p' || e.key === 'P') && G.mode === 'play' && !G.redo) {
+    e.preventDefault(); if (G.paused) resumeGame(); else pause();
+  } else if ((e.key === ' ' || e.key === 'Enter') && G.mode !== 'play' && !howtoOpen) {
     if (e.target.tagName === 'BUTTON' || e.target.tagName === 'A') return;
     e.preventDefault(); startGame();
   }
@@ -323,13 +354,163 @@ $('copyBtn').addEventListener('click', async () => {
   setTimeout(() => { $('copyBtn').textContent = tr('copy'); }, 1600);
 });
 $('shNative').addEventListener('click', async () => {
-  try { await navigator.share({ title: document.title, text: shareText(), url: gameUrl() }); } catch (e) { /* cancelled */ }
+  const Share = plugin('Share');
+  try {
+    if (Share) await Share.share({ title: document.title, text: shareText(), url: gameUrl(), dialogTitle: tr('share') });
+    else await navigator.share({ title: document.title, text: shareText(), url: gameUrl() });
+  } catch (e) { /* cancelled */ }
 });
 
-document.addEventListener('visibilitychange', () => {
+// ---------------- 一時停止・広告・やり直し ----------------
+// 時計は AudioContext の時刻なので、音を止めるとゲームの進行も止まる
+const clockRuns = () => !document.hidden && !Ads.showing && !G.paused && !G.redo;
+function syncAudio() {
   if (!snd.ac) return;
-  if (document.hidden) snd.ac.suspend(); else if (G.mode === 'play') snd.ac.resume();
+  if (clockRuns()) { if (snd.ac.state === 'suspended') snd.ac.resume(); }
+  else if (snd.ac.state === 'running') snd.ac.suspend();
+}
+// ads.js が広告を出す前後に呼ぶ
+window.AdAudio = { suspend: () => { if (snd.ac && snd.ac.state === 'running') snd.ac.suspend(); }, resume: syncAudio };
+
+let adBusy = false, howtoOpen = false;
+function updateBanner() {
+  Ads.setBanner(NATIVE && !adBusy && (howtoOpen || G.mode !== 'play' || G.paused));
+}
+async function withInterstitial(next) {
+  if (adBusy) return;
+  if (Ads.available) {
+    adBusy = true; updateBanner();
+    try { await Ads.showInterstitial(2500); } catch (e) { /* 出せなくても続ける */ }
+    adBusy = false;
+  }
+  next(); updateBanner();
+}
+
+function pause() {
+  if (G.mode !== 'play' || G.paused || G.redo) return;
+  G.paused = true; G.dragging = false; G.keyDir = 0; stage.classList.remove('dragging');
+  syncAudio();
+  $('pauseMenu').hidden = false; updateBanner();
+}
+function resumeGame() {
+  if (!G.paused) return;
+  withInterstitial(() => { $('pauseMenu').hidden = true; G.paused = false; syncAudio(); });
+}
+
+// 準備済みで使われなかった盆栽を片づける
+function dropRounds() {
+  for (let r = G.round; r; r = r.next) if (r.next && r.next.bonsai && r.next.bonsai !== S.bonsai) { r.next.bonsai.dispose(); r.next.bonsai = null; }
+}
+function goTitle() {
+  dropRounds();
+  clearRedo();
+  Object.assign(G, { mode: 'title', paused: false, redo: null, round: null, sched: null, vel: 0, dragging: false, keyDir: 0 });
+  $('pauseMenu').hidden = true; $('endPanel').hidden = true; $('redo').hidden = true; $('titlePanel').hidden = false;
+  stage.classList.remove('bossMode', 'flash1', 'flash4', 'godShake', 'godFlash');
+  $('rays').classList.remove('on', 'god'); $('halo').classList.remove('on'); $('godStamp').classList.remove('on');
+  chip('', ''); $('levelTag').textContent = ''; $('beats').innerHTML = ''; $('gaugeFill').style.width = '100%';
+  S.marker.visible = false;
+  titleT = 99; // タイトル用の盆栽に差し替える
+  syncAudio(); showBest(); updateBanner();
+  $('startBtn').focus({ preventScroll: true });
+}
+
+// BAD のあと、広告を見ればその鉢をやり直せる（1ゲーム REDO_MAX 回まで）
+const canRedo = () => NATIVE && Ads.canReward && G.redos < REDO_MAX;
+let redoTimers = [];
+function clearRedo() { redoTimers.forEach(clearTimeout); redoTimers = []; }
+function askRedo(r) {
+  G.redo = { r }; G.dragging = false; G.keyDir = 0;
+  syncAudio(); // ここで時計が止まり、木が裸になった姿のまま待つ
+  const wait = Math.max(0, REDO_DELAY * 1000 - (performance.now() - r.judgeW));
+  redoTimers.push(setTimeout(() => {
+    if (G.redo?.r !== r) return;
+    $('redoNote').textContent = tr('redoNote', { m: REDO_MAX, n: REDO_MAX - G.redos });
+    $('redoWatch').disabled = false;
+    const bar = $('redoBar'); bar.style.transition = 'none'; bar.style.transform = 'scaleX(1)'; void bar.offsetWidth;
+    bar.style.transition = `transform ${REDO_WAIT}s linear`; bar.style.transform = 'scaleX(0)';
+    chip('', ''); $('redo').hidden = false;
+    redoTimers.push(setTimeout(redoSkip, REDO_WAIT * 1000));
+  }, wait));
+}
+function redoSkip() {
+  if (!G.redo || G.redo.watching) return;
+  clearRedo();
+  $('redo').hidden = true; G.redo = null; syncAudio();
+}
+async function redoWatch() {
+  const rd = G.redo; if (!rd || rd.watching) return;
+  clearRedo(); rd.watching = true; $('redoWatch').disabled = true; $('redoBar').style.transition = 'none';
+  const res = await Ads.showRewarded();
+  rd.watching = false;
+  if (res === 'rewarded') redoRound(rd.r); else redoSkip();
+}
+// その鉢の成績を取り消し、同じ盆栽・同じ向きでもう一度
+function redoRound(r) {
+  $('redo').hidden = true; G.redo = null; G.redos++;
+  const sn = r.snap;
+  Object.assign(G, { score: sn.score, combo: sn.combo, maxCombo: sn.maxCombo, lives: sn.lives, counts: sn.counts.slice() });
+  G.log.length = sn.logLen;
+  hud();
+  if (r.next && r.next.bonsai) { r.next.bonsai.dispose(); r.next.bonsai = null; }
+  syncAudio();
+  stage.classList.remove('flash4'); chip('', '');
+  const rr = { n: r.n, t0: now() + 1.1, bl: r.bl, P: r.P, boss: r.boss, style: r.style, sp: r.sp, seed: r.seed, offset: r.offset, vel0: r.vel0,
+    free: r.boss, judged: false, grade: 0, err: 0, bonsai: null, next: null, last: false };
+  prepare(rr);
+  G.sched = { round: rr, idx: -4, time: rr.t0 - rr.bl };
+  snd.newMotif(rr.n, rr.boss);
+  beginRound(rr);
+}
+
+// 戻るボタン：プレイ中は一時停止（一時停止中なら再開）、タイトル・結果画面ではアプリを終了
+const AppPlugin = plugin('App');
+if (AppPlugin) AppPlugin.addListener('backButton', () => {
+  if (Ads.showing || adBusy) return;
+  if (howtoOpen) { closeHowto('top'); return; }
+  if (G.mode === 'play') {
+    if (G.redo) redoSkip(); else if (G.paused) resumeGame(); else pause();
+    return;
+  }
+  AppPlugin.exitApp();
 });
+
+// 別のアプリに切り替えたら一時停止して音を止める
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && G.mode === 'play' && !G.redo && !Ads.showing && !adBusy) pause();
+  syncAudio();
+});
+
+// アプリでは遊び方のページを重ねて開く（広告の状態をページ移動で失わないため）
+function openHowto(e) {
+  if (!NATIVE) return;
+  e.preventDefault();
+  howtoOpen = true;
+  $('howtoFrame').src = `howto.html?lang=${lang}&embed=1`;
+  $('howtoLayer').hidden = false; updateBanner();
+}
+function closeHowto(action, l) {
+  if (!howtoOpen) return;
+  howtoOpen = false;
+  $('howtoLayer').hidden = true; $('howtoFrame').src = 'about:blank';
+  if (l && l !== lang) { setLang(l); refreshTexts(); }
+  withInterstitial(action === 'play' ? startGame : () => {});
+}
+$('howtoLink').addEventListener('click', openHowto);
+window.addEventListener('message', e => {
+  if (e.source === $('howtoFrame').contentWindow && e.data && e.data.howto) closeHowto(e.data.howto, e.data.lang);
+});
+
+// タイトル画面：バージョン、プライバシーポリシー、（必要な地域では）広告の設定
+if (NATIVE) {
+  $('legal').hidden = false;
+  $('buildInfo').textContent = window.APP_VERSION || '';
+  // アプリではストアの共有メニューを使う
+  for (const id of ['shX', 'shLine', 'shFb', 'copyBtn']) $(id).hidden = true;
+  $('shNative').setAttribute('data-i18n', 'share');
+  Ads.initDone.then(() => { $('adPrivacy').hidden = !Ads.privacyOptionsRequired; updateBanner(); });
+  $('adPrivacy').addEventListener('click', () => Ads.showPrivacyOptions());
+}
 
 // ---------------- メインループ ----------------
 let W = stage.clientWidth || 800, H = stage.clientHeight || 600;
@@ -358,7 +539,7 @@ let prev = performance.now(), titleT = 0, snapped = false;
 let prevAng = 0;
 function frame(t) {
   const dt = Math.min(0.05, (t - prev) / 1000); prev = t;
-  G.fakeT += dt;
+  if (clockRuns()) G.fakeT += dt;
   if (G.mode === 'play') { scheduleMusic(); updatePlay(dt); }
   else updateIdle(dt);
   S.updateCamera(S.frameTarget(W, H), 1 - Math.exp(-dt * 4));
@@ -408,7 +589,7 @@ function updatePlay(dt) {
   // 制限時間と拍
   if (b >= 0 && b < r.P && !r.judged) {
     $('gaugeFill').style.width = `${(1 - b / r.P) * 100}%`;
-    const lit = Math.floor(b) + 1;
+    const lit = Math.floor(b); // 1拍ごとに点が灯り、最後の点が灯る瞬間（太鼓）が判定
     $('beats').querySelectorAll('i').forEach((el, i) => el.classList.toggle('on', i < lit));
     if (r.boss && b > 1) chip('', '');
   }
@@ -418,6 +599,10 @@ function updatePlay(dt) {
   // 落葉と赤面
   if (r.godT0) { const gt = now() - r.godT0; r.bonsai.setGlow(gt > 3 ? 0 : Math.min(1, gt * 4) * (0.55 + 0.45 * Math.cos(gt * 7)) * Math.max(0, 1 - gt / 3)); if (gt > 3) r.godT0 = 0; }
   if (r.fallT0) { const ft = now() - r.fallT0; r.bonsai.updateFall(ft); r.bonsai.setBlush(Math.min(1, ft * 3) * Math.max(0, 1 - (ft - 1.6) * 2)); }
+
+  // BAD のあと、広告を見てやり直すか聞く（木が恥ずかしがる様子を見届けてから）
+  if (r.judged && r.grade === 4 && !r.redoAsked && b >= r.P + 2.1 && canRedo()) { r.redoAsked = true; askRedo(r); }
+  if (G.redo) { S.carrier.position.x = 0; return; } // 聞いているあいだは盆栽をその場に残す
 
   // 搬出と次の盆栽
   if (b >= r.P + 1.2 && !r.last) { const nx = ensureNext(r); if (nx && !nx.bonsai) prepare(nx); }
@@ -432,5 +617,7 @@ function updatePlay(dt) {
 
 refreshTexts();
 requestAnimationFrame(frame);
+// web-only:start
 // 開発用（?debug を付けたときだけ）
-if (/[?&]debug\b/.test(location.search)) window.__bonsai = { drawInk };
+if (/[?&]debug\b/.test(location.search)) window.__bonsai = { drawInk, G, askRedo, redoRound, pause, goTitle };
+// web-only:end

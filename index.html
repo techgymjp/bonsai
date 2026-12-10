@@ -50,6 +50,21 @@
       <button class="btn" id="startBtn" data-i18n="start">鑑賞開始</button>
       <p><a class="link" id="howtoLink" href="howto.html" data-i18n="howtoLink">遊び方</a></p>
       <p class="best" id="best"></p>
+      <p class="legal" id="legal" hidden><a id="privacyLink" target="_blank" rel="noopener" data-i18n="privacy">プライバシーポリシー</a><button class="linkBtn" id="adPrivacy" hidden data-i18n="adPrivacy">広告の設定</button><span id="buildInfo"></span></p>
+    </div>
+
+    <div class="panel" id="pauseMenu" hidden>
+      <p class="catch" data-i18n="paused">一時停止中</p>
+      <button class="btn" id="pauseResume" data-i18n="resume">再開</button>
+      <p><button class="linkBtn" id="pauseTitle" data-i18n="toTitle">タイトルへ</button></p>
+    </div>
+
+    <div class="redo" id="redo" hidden>
+      <p class="redoQ" data-i18n="redoQ">この鉢をやり直しますか？</p>
+      <button class="btn" id="redoWatch" data-i18n="redoWatch">広告を見てやり直す</button>
+      <button class="linkBtn" id="redoNext" data-i18n="redoNext">次へ進む</button>
+      <p class="redoNote" id="redoNote"></p>
+      <i class="redoBar"><b id="redoBar"></b></i>
     </div>
 
     <div class="panel wide" id="endPanel" hidden>
@@ -58,6 +73,7 @@
       <p class="rank" id="rank"></p>
       <p class="detail" id="endDetail"></p>
       <button class="btn" id="againBtn" data-i18n="again">もう一度</button>
+      <p><button class="linkBtn" id="endTitle" data-i18n="toTitle">タイトルへ</button></p>
       <p class="shareH" data-i18n="shareTitle">結果をシェア</p>
       <div class="share">
         <a class="sbtn x" id="shX" target="_blank" rel="noopener">X</a>
@@ -72,6 +88,11 @@
   </section>
 
 </main>
+<div class="howtoLayer" id="howtoLayer" hidden><iframe id="howtoFrame" title="How to play"></iframe></div>
+<!-- 広告(Android アプリのときだけ動く)。ads-config.js と build-info.js はアプリ用のビルドで書き換える -->
+<script src="ads-config.js"></script>
+<script src="build-info.js"></script>
+<script src="ads.js"></script>
 <script type="module" src="game.js"></script>
 </body>
 </html>

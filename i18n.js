@@ -238,6 +238,23 @@ const D = {
   }
 };
 
+// アプリ（Android）版で使う文言：一時停止・広告を見てやり直す・シェア・プライバシーポリシー
+const APP_TEXT = {
+  ja: { paused: '一時停止中', resume: '再開', toTitle: 'タイトルへ', share: 'シェアする', privacy: 'プライバシーポリシー', adPrivacy: '広告の設定',
+    redoQ: 'この鉢をやり直しますか？', redoWatch: '広告を見てやり直す', redoNext: '次へ進む', redoNote: 'やり直しは1ゲーム{m}回まで（残り{n}回）', redoUsed: 'やり直し{n}回' },
+  en: { paused: 'Paused', resume: 'Resume', toTitle: 'Title', share: 'Share', privacy: 'Privacy Policy', adPrivacy: 'Ad settings',
+    redoQ: 'Try this pot again?', redoWatch: 'Watch an ad to retry', redoNext: 'Continue', redoNote: 'Up to {m} retries per game ({n} left)', redoUsed: '{n} retries' },
+  it: { paused: 'In pausa', resume: 'Riprendi', toTitle: 'Titolo', share: 'Condividi', privacy: 'Informativa sulla privacy', adPrivacy: 'Impostazioni annunci',
+    redoQ: 'Riprovare questo vaso?', redoWatch: 'Guarda un annuncio per riprovare', redoNext: 'Continua', redoNote: 'Fino a {m} tentativi per partita (ne restano {n})', redoUsed: '{n} tentativi extra' },
+  nl: { paused: 'Gepauzeerd', resume: 'Hervatten', toTitle: 'Titel', share: 'Delen', privacy: 'Privacybeleid', adPrivacy: 'Advertentie-instellingen',
+    redoQ: 'Deze pot opnieuw proberen?', redoWatch: 'Bekijk een advertentie om het opnieuw te proberen', redoNext: 'Doorgaan', redoNote: 'Maximaal {m} keer per spel (nog {n})', redoUsed: '{n} keer opnieuw' },
+  de: { paused: 'Pause', resume: 'Weiter', toTitle: 'Titel', share: 'Teilen', privacy: 'Datenschutzerklärung', adPrivacy: 'Werbeeinstellungen',
+    redoQ: 'Diesen Topf noch einmal?', redoWatch: 'Werbung ansehen und wiederholen', redoNext: 'Weiter', redoNote: 'Bis zu {m}-mal pro Spiel (noch {n})', redoUsed: '{n}× wiederholt' },
+  es: { paused: 'En pausa', resume: 'Reanudar', toTitle: 'Título', share: 'Compartir', privacy: 'Política de privacidad', adPrivacy: 'Configuración de anuncios',
+    redoQ: '¿Repetir esta maceta?', redoWatch: 'Ver un anuncio para repetir', redoNext: 'Continuar', redoNote: 'Hasta {m} veces por partida (quedan {n})', redoUsed: '{n} repeticiones' }
+};
+for (const l of Object.keys(APP_TEXT)) Object.assign(D[l], APP_TEXT[l]);
+
 export function detectLang() {
   try {
     const q = new URLSearchParams(location.search).get('lang');

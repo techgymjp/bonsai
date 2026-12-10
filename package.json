@@ -1,0 +1,22 @@
+{
+  "name": "bonsai",
+  "version": "1.0.0",
+  "private": true,
+  "description": "盆栽 俺の正面を見ろ 回転台の3D盆栽をフリックで回し、正面をピタリと止める盆栽鑑賞リズムゲーム(Web / Android)",
+  "scripts": {
+    "build": "node scripts/build-web.js",
+    "build:app": "APP_BUILD=1 node scripts/build-web.js",
+    "android:sync": "npm run build:app && npx cap sync android",
+    "android:open": "npx cap open android"
+  },
+  "dependencies": {
+    "@capacitor-community/admob": "^8.2.1",
+    "@capacitor/android": "8.5.2",
+    "@capacitor/app": "8.1.2",
+    "@capacitor/core": "8.5.2",
+    "@capacitor/share": "8.0.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.5.2"
+  }
+}

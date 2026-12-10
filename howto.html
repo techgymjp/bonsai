@@ -116,16 +116,22 @@
 <script type="module">
 import { lang, setLang, tr, applyI18n } from './i18n.js';
 {
+  const embed = window.parent !== window && new URLSearchParams(location.search).has('embed');
   const render = () => {
     applyI18n();
     document.title = `${tr('hTitle')} | 盆栽 ${tr('sub')}`;
     document.getElementById('lang').value = lang;
     const list = document.getElementById('ctrlList');
     list.innerHTML = '';
-    for (const s of tr('hCtrlList')) { const li = document.createElement('li'); li.textContent = s; list.appendChild(li); }
+    // アプリの中では PC のキー操作の説明は出さない
+    for (const s of tr('hCtrlList').slice(0, embed ? -1 : undefined)) { const li = document.createElement('li'); li.textContent = s; list.appendChild(li); }
     for (const id of ['homeLink', 'backLink', 'playLink']) document.getElementById(id).href = `index.html?lang=${lang}`;
   };
   document.getElementById('lang').addEventListener('change', e => { setLang(e.target.value); render(); });
+  // アプリでは、ゲームの画面に重ねて開く。閉じるときはゲーム側に知らせる（全画面広告を挟むため）
+  if (embed) for (const [id, action] of [['homeLink', 'top'], ['backLink', 'top'], ['playLink', 'play']]) {
+    document.getElementById(id).addEventListener('click', e => { e.preventDefault(); parent.postMessage({ howto: action, lang }, '*'); });
+  }
   render();
 }
 </script>

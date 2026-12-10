@@ -5,6 +5,16 @@ import { RoomEnvironment } from './vendor/addons/environments/RoomEnvironment.js
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const rand = (a, b) => a + Math.random() * (b - a);
+// 同じ盆栽をもう一度作れるよう、作るあいだだけ Math.random を種つきの乱数に差し替える（広告を見てやり直すとき用）。
+// 一度作れば使い回すテクスチャ類は、最初に作るときに種の乱数を消費しないよう元の乱数で作る
+const NATIVE_RANDOM = Math.random;
+function unseeded(fn) { const r = Math.random; Math.random = NATIVE_RANDOM; try { return fn(); } finally { Math.random = r; } }
+export function withSeed(seed, fn) {
+  let a = seed >>> 0;
+  const r = Math.random;
+  Math.random = () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  try { return fn(); } finally { Math.random = r; }
+}
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const TAU = Math.PI * 2;
 const UP = V(0, 1, 0);
@@ -318,7 +328,7 @@ const MAKERS = {
   })
 };
 const TEX = {};
-const tex = name => TEX[name] || (TEX[name] = MAKERS[name]());
+const tex = name => TEX[name] || (TEX[name] = unseeded(MAKERS[name]));
 
 // ---- 松の葉（樹種ごとに色付きで描く）----
 // 付け根は褐色の葉鞘、葉は根元が濃く先へ行くほど明るい。中心の芽（みどり）は淡い褐色
@@ -351,7 +361,7 @@ function pineTex(h, s, l, five) {
 }
 const PINE_MAT = {};
 function pineMat(key, sp) {
-  return PINE_MAT[key] || (PINE_MAT[key] = swayify(new THREE.MeshStandardMaterial({ map: pineTex(...sp.hsl, sp.card === 'needle5'), alphaTest: 0.45, roughness: 0.6, metalness: 0 })));
+  return PINE_MAT[key] || (PINE_MAT[key] = swayify(new THREE.MeshStandardMaterial({ map: unseeded(() => pineTex(...sp.hsl, sp.card === 'needle5')), alphaTest: 0.45, roughness: 0.6, metalness: 0 })));
 }
 
 // ================= 樹種 =================
@@ -396,6 +406,9 @@ function cardGeo(planes, pivot, normal) {
 let GEO = null;
 function geos() {
   if (GEO) return GEO;
+  return unseeded(makeGeos);
+}
+function makeGeos() {
   const n = new THREE.Vector3(0, 0.75, 0.66).normalize();
   const mat = (map) => swayify(new THREE.MeshStandardMaterial({ map, alphaTest: 0.45, roughness: 0.78, metalness: 0 }));
   GEO = {
@@ -1209,11 +1222,19 @@ export function createScene(canvas) {
     const aspect = w / h, fov = camera.fov * Math.PI / 180, tv = Math.tan(fov / 2);
     const TOP = h < 560 ? 0.17 : 0.13, BOT = 0.03;
     const span = (b.maxY - b.minY) + b.R * 0.25; // 手前に張り出す分の余裕
-    const Hh = Math.max(span / (2 * (1 - TOP - BOT)), (b.R * (aspect < 0.8 ? 0.92 : 1.08)) / aspect);
-    const dist = Hh / tv + b.R * 0.45;
+    let Hh = Math.max(span / (2 * (1 - TOP - BOT)), (b.R * (aspect < 0.8 ? 0.92 : 1.08)) / aspect);
     // 上下の余白の中央に盆栽の中心が来るように（縦長画面でも下が空きすぎない）
     const fc = (TOP + 1 - BOT) / 2, yc = (b.maxY + b.minY) / 2 + b.R * 0.06;
-    return { y: yc - Hh * (1 - 2 * fc), dist };
+    // 判定後に手前に出る赤い矢印（台の手前）が、横長の画面でも下で切れないよう、入るまで少し引く
+    const sE = Math.sin(EL), cE = Math.cos(EL), mz = marker.position.z + 0.1;
+    for (let i = 0; i < 30; i++) {
+      const dist = Hh / tv + b.R * 0.45, y = yc - Hh * (1 - 2 * fc);
+      const dy = -0.01 - (y + sE * dist), dz = mz - cE * dist;   // 矢印の先（カメラから見た位置）
+      const depth = -dy * sE - dz * cE, vy = dy * cE - dz * sE;
+      if (vy / (depth * tv) > -0.97) break;
+      Hh *= 1.04;
+    }
+    return { y: yc - Hh * (1 - 2 * fc), dist: Hh / tv + b.R * 0.45 };
   }
 
   return {

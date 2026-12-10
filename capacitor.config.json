@@ -1,0 +1,8 @@
+{
+  "appId": "jp.techgym.bonsai",
+  "appName": "盆栽 俺の正面を見ろ",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#1c130d"
+  }
+}
