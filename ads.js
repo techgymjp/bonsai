@@ -14,7 +14,7 @@ window.Ads = (() => {
       // 本番の広告ユニット(AdMob の Android アプリ「盆栽 俺の正面を見ろ」)。空の種類は出さない
       production: {
         interstitial: 'ca-app-pub-6411535997477460/6063510033',
-        rewarded: '',
+        rewarded: 'ca-app-pub-6411535997477460/4721353250',
         banner: 'ca-app-pub-6411535997477460/4942000051',
       },
     },
