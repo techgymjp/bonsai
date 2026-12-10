@@ -12,7 +12,7 @@
 - 樹形 7 種（模様木・直幹・斜幹・双幹・懸崖・半懸崖・文人木）× 樹種 6 種（黒松・赤松・五葉松・真柏・もみじ・皐月）を毎回手続き生成
 - BGM と効果音は Web Audio で和楽器風にその場で合成（太鼓・三味線・拍子木・篠笛・鉦・銅鑼）。BGM のテンポに合わせて制限時間が進みます
 - 日本語 / English / Italiano / Nederlands / Deutsch / Español 対応（`?lang=en` などで指定可）
-- 結果画面から X・LINE・Facebook・端末の共有・コピーでシェア
+- 結果画面から X・LINE・Facebook・端末の共有・コピーでシェア（共有されるのは紹介記事 https://techgym.jp/column/claude-code-game-bonsai/ ）
 
 ## ファイル構成
 

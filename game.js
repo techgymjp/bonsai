@@ -183,7 +183,9 @@ function endGame() {
 
 function rankOf(s) { const th = [0, 6000, 18000, 40000, 80000]; let i = 0; th.forEach((v, k) => { if (s >= v) i = k; }); return tr('ranks')[i]; }
 const shareText = () => tr('shareText', { s: fmtInt(G.score), r: rankOf(G.score), c: G.maxCombo });
-const gameUrl = () => location.origin + location.pathname.replace(/index\.html$/, '');
+// シェアで共有するのはゲームの紹介記事（そこからゲームへ遷移できる）
+const SHARE_URL = 'https://techgym.jp/column/claude-code-game-bonsai/';
+const gameUrl = () => SHARE_URL;
 
 function fillEnd() {
   $('total').textContent = fmtInt(G.score);
