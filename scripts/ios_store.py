@@ -26,20 +26,15 @@ DISPLAY_TYPE = os.environ.get('DISPLAY_TYPE', 'APP_IPHONE_61')
 VERSION = json.load(open(os.path.join(ROOT, 'package.json')))['version']
 EDITABLE = {'PREPARE_FOR_SUBMISSION', 'DEVELOPER_REJECTED', 'REJECTED', 'METADATA_REJECTED', 'INVALID_BINARY'}
 
-_token = {'t': 0, 'v': ''}
-
-
 def token():
-    if time.time() - _token['t'] > 600:
-        key = open(os.environ['ASC_KEY_PATH']).read()
-        now = int(time.time())
-        _token['v'] = jwt.encode({'iss': os.environ['ASC_ISSUER_ID'], 'iat': now, 'exp': now + 1200, 'aud': 'appstoreconnect-v1'},
-                                 key, algorithm='ES256', headers={'kid': os.environ['ASC_KEY_ID'], 'typ': 'JWT'})
-        _token['t'] = now
-    return _token['v']
+    # 有効期限は短めに (Apple は 20 分を超えるものを受け付けない)。通信のたびに作り直す
+    key = open(os.environ['ASC_KEY_PATH']).read()
+    now = int(time.time())
+    return jwt.encode({'iss': os.environ['ASC_ISSUER_ID'], 'iat': now - 30, 'exp': now + 600, 'aud': 'appstoreconnect-v1'},
+                      key, algorithm='ES256', headers={'kid': os.environ['ASC_KEY_ID'], 'typ': 'JWT'})
 
 
-def call(method, path, body=None):
+def call(method, path, body=None, retry=2):
     url = path if path.startswith('http') else API + path
     req = urllib.request.Request(url, method=method, data=json.dumps(body).encode() if body is not None else None,
                                  headers={'Authorization': 'Bearer ' + token(), 'Content-Type': 'application/json'})
@@ -49,6 +44,9 @@ def call(method, path, body=None):
             return json.loads(data) if data else {}
     except urllib.error.HTTPError as e:
         detail = e.read().decode(errors='replace')
+        if e.code in (401, 429, 500, 502, 503) and retry > 0:  # 一時的なエラーは少し待ってやり直す
+            time.sleep(5)
+            return call(method, path, body, retry - 1)
         raise SystemExit(f'::error::{method} {path} -> {e.code}\n{detail}')
 
 
@@ -125,6 +123,9 @@ def main():
         try:
             upsert('appInfoLocalizations', info_locs, loc, {'name': read(loc, 'name'), 'subtitle': read(loc, 'subtitle'),
                    'privacyPolicyUrl': PRIVACY_URL}, 'appInfo', 'appInfos', info['id'])
+            # App 情報に言語を足すと、バージョン側の同じ言語も自動でできるので、読み直す
+            if loc not in ver_locs:
+                ver_locs = {l['attributes']['locale']: l['id'] for l in call('GET', f"/appStoreVersions/{ver['id']}/appStoreVersionLocalizations?limit=50")['data']}
             vid = upsert('appStoreVersionLocalizations', ver_locs, loc, {'description': read(loc, 'description'), 'keywords': read(loc, 'keywords'),
                          'promotionalText': read(loc, 'promotional_text'), 'supportUrl': SUPPORT_URL}, 'appStoreVersion', 'appStoreVersions', ver['id'])
             lang = 'ja' if loc == 'ja' else 'en'
