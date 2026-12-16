@@ -75,7 +75,9 @@ jobs:
         run: |
           KEYCHAIN="$RUNNER_TEMP/build.keychain-db"
           KC_PASS="$(uuidgen)"
-          echo "$P12_BASE64" | base64 --decode > "$RUNNER_TEMP/dist.p12"
+          if ! printf '%s' "$P12_BASE64" | tr -d ' \r\n\t' | base64 --decode > "$RUNNER_TEMP/dist.p12"; then
+            echo "::error::IOS_DIST_CERT_P12_BASE64 を読めません (base64 の文字列ではない)。docs/IOS_BUILD.md 7 章のコマンドで変換した文字列を登録し直してください"; exit 1
+          fi
           security create-keychain -p "$KC_PASS" "$KEYCHAIN"
           security set-keychain-settings -lut 21600 "$KEYCHAIN"
           security unlock-keychain -p "$KC_PASS" "$KEYCHAIN"
@@ -88,7 +90,12 @@ jobs:
           if [ -z "$SERIAL" ]; then echo "::error::Apple Distribution の証明書が .p12 に入っていません"; exit 1; fi
           echo "CERT_SERIAL=$SERIAL" >> "$GITHUB_ENV"
           mkdir -p ~/.appstoreconnect/private_keys
-          echo "$ASC_KEY_P8_BASE64" | base64 --decode > ~/.appstoreconnect/private_keys/AuthKey_$ASC_KEY_ID.p8
+          # .p8 は base64 に変換した文字列のほか、ファイルの中身 (-----BEGIN PRIVATE KEY----- …) をそのまま貼ったものも受け付ける
+          if printf '%s' "$ASC_KEY_P8_BASE64" | grep -q 'BEGIN PRIVATE KEY'; then
+            printf '%s\n' "$ASC_KEY_P8_BASE64" > ~/.appstoreconnect/private_keys/AuthKey_$ASC_KEY_ID.p8
+          elif ! printf '%s' "$ASC_KEY_P8_BASE64" | tr -d ' \r\n\t' | base64 --decode > ~/.appstoreconnect/private_keys/AuthKey_$ASC_KEY_ID.p8; then
+            echo "::error::ASC_KEY_P8_BASE64 を読めません。docs/IOS_BUILD.md 7 章のコマンドで変換した文字列を登録し直してください"; exit 1
+          fi
           echo "ASC_KEY_PATH=$HOME/.appstoreconnect/private_keys/AuthKey_$ASC_KEY_ID.p8" >> "$GITHUB_ENV"
 
       - name: Prepare the App Store provisioning profile

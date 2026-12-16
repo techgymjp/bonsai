@@ -29,7 +29,12 @@ jobs:
         run: |
           if [ -z "$ASC_KEY_ID" ] || [ -z "$ASC_KEY_P8_BASE64" ]; then echo "::error::App Store Connect の API キーの Secrets がありません"; exit 1; fi
           mkdir -p ~/.appstoreconnect/private_keys
-          echo "$ASC_KEY_P8_BASE64" | base64 --decode > ~/.appstoreconnect/private_keys/AuthKey_$ASC_KEY_ID.p8
+          # .p8 は base64 に変換した文字列のほか、ファイルの中身 (-----BEGIN PRIVATE KEY----- …) をそのまま貼ったものも受け付ける
+          if printf '%s' "$ASC_KEY_P8_BASE64" | grep -q 'BEGIN PRIVATE KEY'; then
+            printf '%s\n' "$ASC_KEY_P8_BASE64" > ~/.appstoreconnect/private_keys/AuthKey_$ASC_KEY_ID.p8
+          elif ! printf '%s' "$ASC_KEY_P8_BASE64" | tr -d ' \r\n\t' | base64 --decode > ~/.appstoreconnect/private_keys/AuthKey_$ASC_KEY_ID.p8; then
+            echo "::error::ASC_KEY_P8_BASE64 を読めません。docs/IOS_BUILD.md 7 章のコマンドで変換した文字列を登録し直してください"; exit 1
+          fi
           echo "ASC_KEY_PATH=$HOME/.appstoreconnect/private_keys/AuthKey_$ASC_KEY_ID.p8" >> "$GITHUB_ENV"
 
       - name: Upload the store listing
