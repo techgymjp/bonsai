@@ -1,7 +1,7 @@
 # 盆栽 俺の正面を見ろ / BONSAI: Look at My Front!
 
 盆栽鑑賞で愛好家がもっともこだわる「盆栽の“正面”を見極める」という極めて地味な行為を、
-ハイテンションなスポーツ・リズムゲームにした WEB ゲームです。
+ハイテンションなスポーツ・リズムゲームにした WEB ゲームです（Android・iOS アプリ版もあります）。
 
 **3秒で正面を向け！** 回転台に乗って次々と流れてくる 3D 盆栽をフリックで回し、
 「八方根張り」「幹の立ち上がり」「一の枝の位置」から正面を見極めて、4拍目の太鼓でピタリと正面に止めます。
@@ -11,10 +11,10 @@
 - BAD を出すと盆栽が恥ずかしがって葉を全部落とします（ライフ 3 枚）
 - ボス戦：鉢より下まで垂れ下がる「懸崖」、素人には正面が分からない「文人木」が高速スピンで登場
 - 樹形 7 種（模様木・直幹・斜幹・双幹・懸崖・半懸崖・文人木）× 樹種 6 種（黒松・赤松・五葉松・真柏・もみじ・皐月）を毎回手続き生成
-- 盆栽を回すと、重い回転台が転がるゴロゴロという音と振動（Android アプリ、Android の Chrome）。速く回すほど細かく強くなり、回っている台をつかむとズシッと手ごたえ
+- 盆栽を回すと、重い回転台が転がるゴロゴロという音と振動（Android・iOS アプリ、Android の Chrome）。速く回すほど細かく強くなり、回っている台をつかむとズシッと手ごたえ
 - BGM と効果音は Web Audio で和楽器風にその場で合成（太鼓・三味線・拍子木・篠笛・鉦・銅鑼）。BGM のテンポに合わせて制限時間が進みます
 - 日本語 / English / Italiano / Nederlands / Deutsch / Español / Français 対応（`?lang=en` などで指定可）
-- 結果画面から X・LINE・Facebook・端末の共有・コピーでシェア（共有されるのは紹介記事 https://techgym.jp/column/claude-code-game-bonsai/ ）
+- 結果画面から X・LINE・Facebook・端末の共有・コピーでシェア（アプリでは端末の共有メニューだけ）（共有されるのは紹介記事 https://techgym.jp/column/claude-code-game-bonsai/ ）
 
 ## ファイル構成
 
@@ -25,12 +25,14 @@
 | `game.js` | 進行・入力・判定・UI |
 | `bonsai3d.js` | three.js による床の間シーンと盆栽の手続き生成 |
 | `audio.js` | BGM シーケンサと効果音の合成 |
-| `i18n.js` | 6 言語のテキスト |
+| `i18n.js` | 7 言語のテキスト |
 | `style.css` | 共通スタイル |
-| `ads.js` | 広告（Android アプリのときだけ動く） |
+| `ads.js` | 広告（Android・iOS アプリのときだけ動く） |
 | `ads-config.js` / `build-info.js` | 広告のモード・バージョン表示（アプリ用のビルドで書き換える） |
 | `vendor/three.module.min.js` | three.js r160（MIT, `vendor/three.LICENSE`） |
 | `android/` | Android アプリ（Capacitor） |
+| `ios/` | iOS アプリ（Capacitor。Mac での作業は `docs/IOS_BUILD.md`） |
+| `scripts/ios_profile.py` | TestFlight への自動アップロードで、配布用のプロファイルを用意する |
 | `scripts/build-web.js` | アプリ用に Web ファイルを `www/` へコピーする |
 | `assets/` | アプリのアイコンと起動画面の元画像 |
 
@@ -78,6 +80,31 @@ AdMob のアプリ ID は `android/app/src/main/res/values/strings.xml` の `adm
 
 手元で試すとき: `npm install` → `npm run android:sync` → `npm run android:open`（Android Studio が必要）。
 アイコンと起動画面は `assets/` の元画像から `npx @capacitor/assets generate --android` で生成しています。
+
+## iOS アプリ
+
+Android と同じ Capacitor のプロジェクトに `ios/` を足しています（Swift Package Manager の構成）。
+構成は techgymjp/jet-fighter（JET STRIKE）の iOS 版と同じです。Mac でのビルドと App Store への提出の手順は [docs/IOS_BUILD.md](docs/IOS_BUILD.md) にあります。
+
+- Bundle ID: `jp.techgym.bonsai`（Android と同じ）／ Team ID `GNM3VTX9YG`
+- iPhone 専用・縦画面固定・全画面（iPad では iPhone 用の画面で動く）。ノッチとホームバーは safe-area でよける
+- ホーム画面の名前は 7 言語（日本語「盆栽」、英語「Bonsai」など）。トラッキングの確認（App Tracking Transparency）の説明も 7 言語
+- 広告・リワード・一時停止・遊び方・共有は Android と同じ（戻るボタンは iOS にはないので、その処理は呼ばれないだけ）
+- AdMob の iOS 用アプリ ID は `ios/App/App/Info.plist` の `GADApplicationIdentifier`、広告ユニット ID は `ads.js` の `UNITS.ios.production`
+- アプリ用のビルド（`npm run build:app`）では、Web 版だけの部分（X・LINE・Facebook・コピーのボタン、開発用の `?lv=`・`?debug` など）をファイルから取り除く（App Store の Guideline 5.6 対策。隠すだけにしない）
+
+| コマンド | 内容 |
+| --- | --- |
+| `npm run ios:sync` | ゲームのファイルを iOS のプロジェクトにコピー（テスト広告） |
+| `npm run ios:release` | 同じく本番広告（App Store 用） |
+| `npm run ios:open` | Xcode で開く |
+
+GitHub Actions:
+
+- `.github/workflows/ios.yml`: push のたびに、署名なしでシミュレーター向けにビルドできるかを確認する
+- `.github/workflows/ios-release.yml`: iOS 用の Secrets（5 つ）があれば、既定ブランチへの push のたびに本番広告でビルドして TestFlight にアップロード（ビルド番号は 100 + 実行回数）。Secrets がなければ何もしない
+
+App Store 用の画像は `docs/store/ios/`（スクリーンショット 2622×1206 は `6.3inch/`、ヘッダ 3840×1646、検索結果 3840×2560）。
 
 ## ライセンス
 
