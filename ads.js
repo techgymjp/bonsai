@@ -25,7 +25,11 @@ window.Ads = (() => {
         banner: 'ca-app-pub-3940256099942544/2934735716',
       },
       // 本番の広告ユニット(AdMob の iOS アプリ「盆栽 俺の正面を見ろ」)。登録したら入れる(空の種類は出さない)
-      production: { interstitial: '', rewarded: '', banner: '' },
+      production: {
+        interstitial: '',
+        rewarded: '',
+        banner: 'ca-app-pub-6411535997477460/5689269234',
+      },
     },
   };
   const RETRY_MS = 20000;      // 読み込みに失敗したら少し待って再挑戦する
