@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>盆栽 俺の正面を見ろ / BONSAI: Look at My Front!</title>
 <meta name="description" content="回転台で次々流れてくる3D盆栽をフリックで回し、「八方根張り」「幹の立ち上がり」「一の枝の位置」から正面をピタリと止める、盆栽鑑賞リズムゲーム。">
 <meta property="og:title" content="盆栽 俺の正面を見ろ">
@@ -77,11 +77,15 @@
       <p><button class="linkBtn" id="endTitle" data-i18n="toTitle">タイトルへ</button></p>
       <p class="shareH" data-i18n="shareTitle">結果をシェア</p>
       <div class="share">
+        <!-- web-only -->
         <a class="sbtn x" id="shX" target="_blank" rel="noopener">X</a>
         <a class="sbtn line" id="shLine" target="_blank" rel="noopener">LINE</a>
         <a class="sbtn fb" id="shFb" target="_blank" rel="noopener">Facebook</a>
+        <!-- /web-only -->
         <button class="sbtn" id="shNative" hidden data-i18n="shareMore">その他</button>
+        <!-- web-only -->
         <button class="sbtn" id="copyBtn" data-i18n="copy">コピー</button>
+        <!-- /web-only -->
       </div>
       <p class="shareH" data-i18n="log">鑑賞記録</p>
       <ol class="log" id="log"></ol>

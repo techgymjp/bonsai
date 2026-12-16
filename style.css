@@ -19,7 +19,7 @@ body{
   -webkit-tap-highlight-color:transparent;
 }
 .mincho{font-family:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif}
-.housing{max-width:980px;margin:0 auto;padding:10px max(3vw,10px) 14px;display:flex;flex-direction:column;min-height:100svh}
+.housing{max-width:980px;margin:0 auto;padding:max(10px,env(safe-area-inset-top)) max(3vw,10px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(3vw,10px,env(safe-area-inset-left));display:flex;flex-direction:column;min-height:100svh}
 .top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--paper);padding:2px 2px 8px}
 h1{margin:0;font:800 clamp(26px,5vw,40px)/1.05 "Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;letter-spacing:.06em;display:flex;align-items:baseline;gap:.5em;flex-wrap:wrap;text-wrap:balance}
 h1 span{font-size:.5em;font-weight:500;color:#e8cf9a;letter-spacing:.02em}
@@ -199,4 +199,5 @@ h1 a{color:inherit;text-decoration:none;display:flex;align-items:baseline;gap:.5
 .howtoLayer iframe{border:0;width:100%;height:100%;display:block}
 /* アプリでは画面の下にバナー広告が出るので、その分をあける */
 body.app .panel{max-height:calc(100% - 84px);top:calc(50% - 30px)}
-body.app .howtoLayer{bottom:56px}
+/* iPhone のノッチ(Dynamic Island)とホームバーを避ける(ほかの端末では 0) */
+body.app .howtoLayer{top:env(safe-area-inset-top);bottom:calc(56px + env(safe-area-inset-bottom))}

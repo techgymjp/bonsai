@@ -261,10 +261,13 @@ function fillEnd() {
   const c = G.counts;
   const nb = G.log.filter(L => L.grade === 3 && L.err >= 15).length;
   $('endDetail').textContent = tr('endDetail', { g: c[1], p: c[2], o: c[3] - nb, nb, b: c[4], c: G.maxCombo, n: G.log.length }) + (G.redos ? '　' + tr('redoUsed', { n: G.redos }) : '');
+  // web-only:start
+  // Web 版だけの共有ボタン(アプリでは端末の共有メニューだけを使うので、アプリのファイルには入れない)
   const text = shareText(), url = gameUrl(), e = encodeURIComponent;
   $('shX').href = `https://twitter.com/intent/tweet?text=${e(text)}&url=${e(url)}&hashtags=${e('盆栽俺の正面を見ろ')}`;
   $('shLine').href = `https://social-plugins.line.me/lineit/share?url=${e(url)}&text=${e(text)}`;
   $('shFb').href = `https://www.facebook.com/sharer/sharer.php?u=${e(url)}`;
+  // web-only:end
   $('shNative').hidden = !navigator.share && !plugin('Share');
   // 鑑賞記録：鉢ごとの判定とコメント
   const ol = $('log'); ol.innerHTML = '';
@@ -348,11 +351,13 @@ try { if (localStorage.getItem('bonsai-muted') === '1') { snd.muted = true; $('s
 
 $('lang').addEventListener('change', e => { setLang(e.target.value); refreshTexts(); });
 
+// web-only:start
 $('copyBtn').addEventListener('click', async () => {
   try { await navigator.clipboard.writeText(shareText() + ' ' + gameUrl()); $('copyBtn').textContent = tr('copied'); }
   catch (e) { $('copyBtn').textContent = '×'; }
   setTimeout(() => { $('copyBtn').textContent = tr('copy'); }, 1600);
 });
+// web-only:end
 $('shNative').addEventListener('click', async () => {
   const Share = plugin('Share');
   try {
@@ -505,8 +510,7 @@ window.addEventListener('message', e => {
 if (NATIVE) {
   $('legal').hidden = false;
   $('buildInfo').textContent = window.APP_VERSION || '';
-  // アプリではストアの共有メニューを使う
-  for (const id of ['shX', 'shLine', 'shFb', 'copyBtn']) $(id).hidden = true;
+  // アプリでは端末の共有メニューを使う(X などのボタンはアプリ用のビルドで取り除いてある)
   $('shNative').setAttribute('data-i18n', 'share');
   Ads.initDone.then(() => { $('adPrivacy').hidden = !Ads.privacyOptionsRequired; updateBanner(); });
   $('adPrivacy').addEventListener('click', () => Ads.showPrivacyOptions());
