@@ -1,0 +1,28 @@
+1. Purpose and audience: BONSAI: Look at My Front! is a free 3D rhythm game for all ages about bonsai appreciation. Bonsai trees arrive one by one on a turntable; the player spins each tree and stops it with its "front" (the side meant to be viewed) facing the player on the last drum beat.
+
+2. How to use: No login or account. Tap "Start viewing" (鑑賞開始) on the title screen. Flick left/right to spin the turntable, touch to grab and stop it. The angle is judged on the 4th beat (6th for boss trees); no confirm button. "How to play" on the title screen explains how to find a tree's front. 7 languages (follows the device language; switchable on the title screen).
+
+3. External services: Google AdMob (banner, interstitial and rewarded ads) with Google's consent form (UMP) and App Tracking Transparency, and the iOS share sheet. Web fonts are loaded from Google Fonts when online. No other services or in-app purchases. The best score is stored only on the device.
+
+4. Regional differences: None, except that the ad consent form and the "Ad settings" link appear only where required (e.g. EEA/UK).
+
+5. Regulated content / third-party material: Not a regulated industry. All graphics and sounds are original: every bonsai is generated in code at play time, and the music and sound effects are synthesized in real time. Third-party components are only three.js (MIT License) and the fonts Shippori Mincho and Zen Kaku Gothic New (SIL Open Font License). No violence and no people.
+
+6. Originality (Guideline 4.3): This is not spam, a re-skin or a repackaged template.
+- We designed and programmed it ourselves for this app. It does not copy any other app and was not made from a template, an app generator or purchased code.
+- Our other apps are different games, each with its own rules, controls and content, built separately. Even games in the same genre do not share a game template, and none can be turned into another by swapping images or text.
+- Only this game has: a procedural bonsai generator (7 styles x 6 species: roots, trunk, branches, foliage and pot); judging a tree's front from its roots, trunk base and first branch, as in real bonsai appreciation; a turntable with spin physics and rumble/haptic feedback; judgment on the 4th drum beat with a tempo that rises each tree; boss trees (cascade, semi-cascade, literati) that spin in fast; trees that drop all their leaves on a BAD.
+- Shared parts are only standard infrastructure used by many unrelated apps (Capacitor app shell, Google Mobile Ads SDK, build scripts).
+- One app, one Bundle ID: no other versions (free/paid, regional or re-skinned) and no other accounts.
+- If one of our apps seems too similar, please tell us which one; we can provide videos or source code.
+
+7. App functionality (Guideline 4.2): Not a website wrapper. All game code, 3D generation, sounds and texts are bundled and the game is fully playable offline (offline, the system fonts are used). It uses native iOS features: the share sheet, haptics and App Tracking Transparency.
+
+8. Conditional features (Guideline 5.6): No hidden, dormant or remotely enabled features; the app behaves the same during review and downloads no code. Parts that appear only in some situations:
+- "Try this pot again?" panel: about 2.6 s after a BAD judgment, up to 5 times per game. "Watch an ad to retry" shows a rewarded ad and replays the same tree; "Continue" or waiting 6 s moves on. If no ad can be loaded, the game continues.
+- Interstitial ad: when tapping Start viewing, Play again, Title, or Resume (pause menu) (only if an ad is loaded within 2.5 s).
+- Banner ad: bottom of the title, how-to-play, pause and results screens only, never during play.
+- "Ad settings" link: only where Google's consent form is required (e.g. EEA/UK).
+- Boss trees: on fixed later rounds.
+- Switching apps pauses the game. With a hardware keyboard, arrow keys spin the tree and P/Esc pause.
+The app contains no debug menu, no test switches and no links to other app stores.

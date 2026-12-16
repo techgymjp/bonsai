@@ -164,6 +164,16 @@ Google の「Apple の App Store のデータ開示要件への準備」（AdMob
 The app contains no debug menu, no test switches and no links to other app stores.
 ```
 
+### 掲載文と画像を自動で登録する（GitHub Actions）
+
+App Store Connect の API キーの Secrets（7 章。`ASC_KEY_ID`・`ASC_ISSUER_ID`・`ASC_KEY_P8_BASE64`）があれば、GitHub の「Actions」→「**iOS store listing**」→「Run workflow」で次をまとめて登録できます（`scripts/ios_store.py`）。
+
+- 17 言語（日本語・英語・スペイン語（スペイン・メキシコ）・ポルトガル語・ドイツ語・フランス語・イタリア語・オランダ語・韓国語・中国語（繁体字）・インドネシア語・ロシア語・ベトナム語・トルコ語・タイ語・アラビア語）の名前・サブタイトル・プロモーション用テキスト・概要・キーワード・サポート URL・プライバシーポリシー URL。文章は `docs/store/ios/metadata/<言語>/`
+- スクリーンショット（日本語は日本語の画面、ほかの言語は英語の画面。前に入れたものは入れ直す）
+- 著作権、審査へのメモ（`docs/store/ios/review-notes.txt`）、バージョン番号（1.0.0 にそろえる）
+
+先に App Store Connect で「新規 App」を作っておきます（0 章の 2）。審査への提出はしません。ヘッダ・検索結果の画像、カテゴリ、価格、年齢制限、App のプライバシー、審査の連絡先は画面で入れます。
+
 入力が終わったら「審査用に追加」→「審査へ提出」。
 
 ---
