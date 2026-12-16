@@ -140,12 +140,16 @@ def main():
         d = call('GET', f"/appStoreVersions/{ver['id']}/appStoreReviewDetail").get('data')
     except SystemExit:
         d = None
-    if d:
-        call('PATCH', f"/appStoreReviewDetails/{d['id']}", {'data': {'type': 'appStoreReviewDetails', 'id': d['id'], 'attributes': {'notes': notes, 'demoAccountRequired': False}}})
-    else:
-        call('POST', '/appStoreReviewDetails', {'data': {'type': 'appStoreReviewDetails', 'attributes': {'notes': notes, 'demoAccountRequired': False},
-             'relationships': {'appStoreVersion': {'data': {'type': 'appStoreVersions', 'id': ver['id']}}}}})
-    print('review notes:', len(notes), 'chars')
+    # 連絡先(氏名・メール・電話)は個人の情報なので入れない。連絡先がまだないと書き換えられないことがあるので、そのときは警告だけ
+    try:
+        if d:
+            call('PATCH', f"/appStoreReviewDetails/{d['id']}", {'data': {'type': 'appStoreReviewDetails', 'id': d['id'], 'attributes': {'notes': notes, 'demoAccountRequired': False}}})
+        else:
+            call('POST', '/appStoreReviewDetails', {'data': {'type': 'appStoreReviewDetails', 'attributes': {'notes': notes, 'demoAccountRequired': False},
+                 'relationships': {'appStoreVersion': {'data': {'type': 'appStoreVersions', 'id': ver['id']}}}}})
+        print('review notes:', len(notes), 'chars')
+    except SystemExit:
+        print('::warning::審査へのメモを書き換えられませんでした。App Store Connect で審査の連絡先を入れてから、もう一度動かすか、メモを貼ってください')
 
     # スクリーンショットの処理結果 (Apple 側で画像を確認し終わるまで少し待つ)
     time.sleep(30)
