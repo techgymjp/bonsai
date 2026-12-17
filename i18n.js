@@ -295,6 +295,14 @@ const APP_TEXT = {
     redoQ: 'Rejouer ce pot ?', redoWatch: 'Regarder une pub pour rejouer', redoNext: 'Continuer', redoNote: 'Jusqu\'à {m} fois par partie (encore {n})', redoUsed: '{n} rejouées' }
 };
 for (const l of Object.keys(APP_TEXT)) Object.assign(D[l], APP_TEXT[l]);
+// web-only:start
+// Web 版だけの「Google Play で手に入れよう」(アプリのファイルには入れない)
+const STORE_TEXT = {
+  ja: 'Google Play で手に入れよう', en: 'Get it on Google Play', it: 'Disponibile su Google Play', nl: 'Ontdek het op Google Play',
+  de: 'Jetzt bei Google Play', es: 'Disponible en Google Play', fr: 'Disponible sur Google Play',
+};
+for (const l of Object.keys(STORE_TEXT)) D[l].getPlay = STORE_TEXT[l];
+// web-only:end
 
 export function detectLang() {
   try {

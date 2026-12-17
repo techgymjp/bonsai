@@ -201,3 +201,11 @@ h1 a{color:inherit;text-decoration:none;display:flex;align-items:baseline;gap:.5
 body.app .panel{max-height:calc(100% - 84px);top:calc(50% - 30px)}
 /* iPhone のノッチ(Dynamic Island)とホームバーを避ける(ほかの端末では 0) */
 body.app .howtoLayer{top:env(safe-area-inset-top);bottom:calc(56px + env(safe-area-inset-bottom))}
+/* web-only:start */
+/* Web 版だけの Google Play へのリンク */
+.getApp{margin:12px 0 0!important;display:flex;justify-content:center}
+.playLink{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:10px;background:#111;color:#fff;border:1px solid #3a3a3a;font:700 14px/1.2 "Zen Kaku Gothic New",sans-serif;text-decoration:none;max-width:100%}
+.playLink svg{width:18px;height:18px;flex:none;color:#34a853}
+.playLink:hover{background:#000}
+.playLink:focus-visible{outline:3px solid #f3c64f;outline-offset:2px}
+/* web-only:end */
