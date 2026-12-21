@@ -101,6 +101,7 @@ def main():
     # バージョン (提出前のもの)。番号を package.json にそろえる
     versions = call('GET', f"/apps/{app['id']}/appStoreVersions?filter[platform]=IOS")['data']
     state = lambda v: v['attributes'].get('appStoreState') or v['attributes'].get('appVersionState')
+    print('versions:', ', '.join(f"{v['attributes']['versionString']} {state(v)}" for v in versions))
     ver = next((v for v in versions if state(v) in EDITABLE), None)
     if not ver:
         # 公開済み・審査中のものしかないとき、package.json の version が新しければ、そのバージョンを作る (アップデート)
