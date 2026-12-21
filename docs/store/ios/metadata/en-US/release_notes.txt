@@ -1,0 +1,1 @@
+The game now speaks 16 languages: Portuguese, Korean, Traditional Chinese, Indonesian, Russian, Vietnamese, Turkish, Thai and Arabic have been added. It follows your device language, and you can switch on the title screen.

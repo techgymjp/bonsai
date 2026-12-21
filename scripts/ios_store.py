@@ -6,7 +6,8 @@
   - 言語ごとの概要・キーワード・プロモーション用テキスト・サポート URL (バージョン)
   - 言語ごとのスクリーンショット (iPhone 6.3 インチ、2622×1206)。日本語は日本語の画面、ほかの言語は英語の画面
   - 著作権、審査へのメモ、バージョン番号 (package.json の version にそろえる)
-審査への提出はしない (App Store Connect の画面で行う)。
+環境変数 SUBMIT=true のときは、同じ番号のビルドを選んで審査に提出する。新しい version で動かすと、そのバージョンを作る (アップデート)。
+言語ごとの「このバージョンの新機能」は docs/store/ios/metadata/<言語>/release_notes.txt (2 つ目以降のバージョンだけ)。
 
 文章は docs/store/ios/metadata/<言語>/*.txt、画像は docs/store/ios/6.3inch/、審査へのメモは docs/store/ios/review-notes.txt。
 環境変数: ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_PATH (AuthKey_XXXX.p8 のパス), BUNDLE_ID
@@ -102,7 +103,15 @@ def main():
     state = lambda v: v['attributes'].get('appStoreState') or v['attributes'].get('appVersionState')
     ver = next((v for v in versions if state(v) in EDITABLE), None)
     if not ver:
-        raise SystemExit('::error::編集できるバージョンがありません (審査中か公開済み)')
+        # 公開済み・審査中のものしかないとき、package.json の version が新しければ、そのバージョンを作る (アップデート)
+        if any(v['attributes']['versionString'] == VERSION for v in versions):
+            raise SystemExit(f'::error::編集できるバージョンがありません ({VERSION} は審査中か公開済み)。package.json の version を上げてください')
+        ver = call('POST', '/appStoreVersions', {'data': {'type': 'appStoreVersions', 'attributes': {'platform': 'IOS', 'versionString': VERSION},
+                   'relationships': {'app': {'data': {'type': 'apps', 'id': app['id']}}}}})['data']
+        print('created version', VERSION)
+        versions = versions + [ver]
+    # 2 つ目以降のバージョンでは「このバージョンの新機能」が要る (はじめてのバージョンには入れられない)
+    is_update = len(versions) > 1
     attrs = {'copyright': COPYRIGHT}
     if ver['attributes']['versionString'] != VERSION:
         attrs['versionString'] = VERSION
@@ -127,7 +136,9 @@ def main():
             if loc not in ver_locs:
                 ver_locs = {l['attributes']['locale']: l['id'] for l in call('GET', f"/appStoreVersions/{ver['id']}/appStoreVersionLocalizations?limit=50")['data']}
             vid = upsert('appStoreVersionLocalizations', ver_locs, loc, {'description': read(loc, 'description'), 'keywords': read(loc, 'keywords'),
-                         'promotionalText': read(loc, 'promotional_text'), 'supportUrl': SUPPORT_URL}, 'appStoreVersion', 'appStoreVersions', ver['id'])
+                         'promotionalText': read(loc, 'promotional_text'), 'supportUrl': SUPPORT_URL,
+                         **({'whatsNew': read(loc, 'release_notes')} if is_update and os.path.exists(os.path.join(META, loc, 'release_notes.txt')) else {})},
+                         'appStoreVersion', 'appStoreVersions', ver['id'])
             lang = 'ja' if loc == 'ja' else 'en'
             shots = upload_screenshots(vid, sorted(glob.glob(os.path.join(SHOTS, f'{lang}-*.png'))))
             print(f'{loc}: text ok, {len(shots)} screenshots')
@@ -168,6 +179,28 @@ def main():
     if bad or failed:
         sys.exit(1)
     print(f'done: {len(locales)} languages')
+    if os.environ.get('SUBMIT') == 'true':
+        submit(app, ver)
+
+
+def submit(app, ver):
+    """package.json の version と同じ番号のビルド (TestFlight に上がって処理済みのもの) を選び、審査に提出する"""
+    builds = call('GET', f"/builds?filter[app]={app['id']}&filter[preReleaseVersion.version]={VERSION}&filter[processingState]=VALID&sort=-uploadedDate&limit=1")['data']
+    if not builds:
+        raise SystemExit(f'::error::{VERSION} のビルドが App Store Connect にまだありません (TestFlight へのアップロードと処理が終わってから動かしてください)')
+    b = builds[0]
+    call('PATCH', f"/appStoreVersions/{ver['id']}/relationships/build", {'data': {'type': 'builds', 'id': b['id']}})
+    print('build:', b['attributes']['version'])
+    subs = call('GET', f"/reviewSubmissions?filter[app]={app['id']}&filter[platform]=IOS&filter[state]=READY_FOR_REVIEW")['data']
+    sub = subs[0] if subs else call('POST', '/reviewSubmissions', {'data': {'type': 'reviewSubmissions', 'attributes': {'platform': 'IOS'},
+                                    'relationships': {'app': {'data': {'type': 'apps', 'id': app['id']}}}}})['data']
+    items = call('GET', f"/reviewSubmissions/{sub['id']}/items")['data']
+    if not items:
+        call('POST', '/reviewSubmissionItems', {'data': {'type': 'reviewSubmissionItems', 'relationships': {
+             'reviewSubmission': {'data': {'type': 'reviewSubmissions', 'id': sub['id']}},
+             'appStoreVersion': {'data': {'type': 'appStoreVersions', 'id': ver['id']}}}}})
+    call('PATCH', f"/reviewSubmissions/{sub['id']}", {'data': {'type': 'reviewSubmissions', 'id': sub['id'], 'attributes': {'submitted': True}}})
+    print('submitted for review:', VERSION)
 
 
 if __name__ == '__main__':

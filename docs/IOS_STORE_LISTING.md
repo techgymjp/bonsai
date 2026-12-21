@@ -48,3 +48,10 @@
 | 日本語のアプリ名が変わった | `ja/name.txt` の名前で上書きされる。App Store Connect で付けた名前を残したいときは、その名前を `name.txt` に書く |
 | スクリプトを直して push するたびに TestFlight のビルドが走る | `ios-release.yml` の `paths` に `scripts/**` が入っているため。気になるなら `scripts/ios_store.py` を除外する |
 | スクリーンショットの欄 | `APP_IPHONE_61`（「Dynamic Island 搭載 iPhone（中型ディスプレイ）」）に入れる。2622×1206 はここで受け付けられた |
+
+## アップデート（2 つ目以降のバージョン）を出すとき
+
+1. `package.json` の `version` を上げて push する（TestFlight に同じ番号のビルドが上がる）
+2. 言語ごとの「このバージョンの新機能」を `docs/store/ios/metadata/<言語>/release_notes.txt` に書く
+3. ビルドの処理が終わったら（TestFlight に出たら）、Actions →「iOS store listing」を「審査に提出する」にチェックして動かす
+   - 新しいバージョンがまだなければ作り、掲載文・画像・新機能を登録し、同じ番号のビルドを選んで審査に提出する

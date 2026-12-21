@@ -1,0 +1,1 @@
+Oyun artık 16 dilde: Portekizce, Korece, Geleneksel Çince, Endonezce, Rusça, Vietnamca, Türkçe, Tayca ve Arapça eklendi. Cihazının dilini kullanır; dili başlık ekranından değiştirebilirsin.

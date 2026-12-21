@@ -1,0 +1,1 @@
+Il gioco ora è in 16 lingue: aggiunti portoghese, coreano, cinese tradizionale, indonesiano, russo, vietnamita, turco, thailandese e arabo. Segue la lingua del dispositivo e puoi cambiarla nella schermata del titolo.

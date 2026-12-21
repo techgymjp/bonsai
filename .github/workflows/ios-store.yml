@@ -1,10 +1,15 @@
 name: iOS store listing
 
 # App Store Connect に、ストアの掲載文 (17 言語)・スクリーンショット・審査へのメモを登録する (scripts/ios_store.py)。
-# 手で動かすときだけ動く (Actions →「iOS store listing」→「Run workflow」)。審査への提出はしない。
+# 手で動かすときだけ動く (Actions →「iOS store listing」→「Run workflow」)。「審査に提出する」にチェックすると、同じ番号のビルドを選んで提出する。
 # 使う Secrets は TestFlight へのアップロードと同じ API キー (ASC_KEY_ID / ASC_ISSUER_ID / ASC_KEY_P8_BASE64)
 on:
   workflow_dispatch:
+    inputs:
+      submit:
+        description: 審査に提出する (package.json の version と同じ番号のビルドを使う)
+        type: boolean
+        default: false
 
 concurrency:
   group: ios-store
@@ -41,6 +46,7 @@ jobs:
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          SUBMIT: ${{ inputs.submit }}
         run: python3 scripts/ios_store.py
 
       - name: Clean up
