@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <!-- ホーム画面に出るアプリ名 -->
+    <string name="app_name">盆栽</string>
+    <string name="title_activity_main">盆栽：看我的正面！</string>
+</resources>
