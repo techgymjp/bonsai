@@ -1,0 +1,4 @@
+/* ホーム画面に出るアプリ名 */
+"CFBundleDisplayName" = "Bonsai";
+/* App Tracking Transparency の確認画面に出す説明 */
+"NSUserTrackingUsageDescription" = "Pengenal ini digunakan untuk menampilkan iklan yang lebih relevan. Game ini gratis berkat iklan.";

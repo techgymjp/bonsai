@@ -36,6 +36,6 @@ Taiko, koto, sho, shinobue flütü, tahta tokmaklar ve rin çanı gerçek zamanl
 - BAD'den sonra reklam izleyerek o saksıyı tekrar oyna (oyun başına en fazla 5 kez)
 - Bonsai Çırağı'ndan Bonsai Büyük Ustası'na unvanlar ve en yüksek skorun
 - Sonucunu paylaş
-- Oyun dilleri: İngilizce, Japonca, İtalyanca, Felemenkçe, Almanca, İspanyolca, Fransızca (Türkçe yok)
+- Oyun dilleri: Türkçe, İngilizce, Japonca, İspanyolca, Portekizce, Almanca, Fransızca, İtalyanca, Felemenkçe, Korece, Geleneksel Çince, Endonezce, Rusça, Vietnamca, Tayca, Arapça
 
 İster bonsai sever ol ister hiç görmemiş ol; Japon kültürünü ve ritim oyunlarını seviyorsan dene.

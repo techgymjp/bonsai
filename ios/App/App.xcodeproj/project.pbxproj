@@ -38,6 +38,15 @@
 		A1B2C3D40000000000000104 /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		A1B2C3D40000000000000105 /* es */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = es; path = es.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		A1B2C3D40000000000000106 /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		A1B2C3D40000000000000107 /* pt */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = pt; path = pt.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		A1B2C3D40000000000000108 /* ko */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ko; path = ko.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		A1B2C3D40000000000000109 /* zh-Hant */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hant"; path = zh-Hant.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		A1B2C3D4000000000000010A /* id */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = id; path = id.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		A1B2C3D4000000000000010B /* ru */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ru; path = ru.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		A1B2C3D4000000000000010C /* vi */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = vi; path = vi.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		A1B2C3D4000000000000010D /* tr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = tr; path = tr.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		A1B2C3D4000000000000010E /* th */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = th; path = th.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		A1B2C3D4000000000000010F /* ar */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ar; path = ar.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -138,6 +147,15 @@
 				de,
 				es,
 				fr,
+				pt,
+				ko,
+				"zh-Hant",
+				id,
+				ru,
+				vi,
+				tr,
+				th,
+				ar,
 			);
 			mainGroup = 504EC2FB1FED79650016851F;
 			packageReferences = (
@@ -208,6 +226,15 @@
 				A1B2C3D40000000000000104 /* de */,
 				A1B2C3D40000000000000105 /* es */,
 				A1B2C3D40000000000000106 /* fr */,
+				A1B2C3D40000000000000107 /* pt */,
+				A1B2C3D40000000000000108 /* ko */,
+				A1B2C3D40000000000000109 /* zh-Hant */,
+				A1B2C3D4000000000000010A /* id */,
+				A1B2C3D4000000000000010B /* ru */,
+				A1B2C3D4000000000000010C /* vi */,
+				A1B2C3D4000000000000010D /* tr */,
+				A1B2C3D4000000000000010E /* th */,
+				A1B2C3D4000000000000010F /* ar */,
 			);
 			name = InfoPlist.strings;
 			sourceTree = "<group>";

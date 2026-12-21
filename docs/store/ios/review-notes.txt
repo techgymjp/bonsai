@@ -1,6 +1,6 @@
 1. Purpose and audience: BONSAI: Look at My Front! is a free 3D rhythm game for all ages about bonsai appreciation. Bonsai trees arrive one by one on a turntable; the player spins each tree and stops it with its "front" (the side meant to be viewed) facing the player on the last drum beat.
 
-2. How to use: No login or account. Tap "Start viewing" (鑑賞開始) on the title screen. Flick left/right to spin the turntable, touch to grab and stop it. The angle is judged on the 4th beat (6th for boss trees); no confirm button. "How to play" on the title screen explains how to find a tree's front. 7 languages (follows the device language; switchable on the title screen).
+2. How to use: No login or account. Tap "Start viewing" (鑑賞開始) on the title screen. Flick left/right to spin the turntable, touch to grab and stop it. The angle is judged on the 4th beat (6th for boss trees); no confirm button. "How to play" on the title screen explains how to find a tree's front. 16 languages (follows the device language; switchable on the title screen).
 
 3. External services: Google AdMob (banner, interstitial and rewarded ads) with Google's consent form (UMP) and App Tracking Transparency, and the iOS share sheet. Web fonts are loaded from Google Fonts when online. No other services or in-app purchases. The best score is stored only on the device.
 

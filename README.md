@@ -13,7 +13,7 @@
 - 樹形 7 種（模様木・直幹・斜幹・双幹・懸崖・半懸崖・文人木）× 樹種 6 種（黒松・赤松・五葉松・真柏・もみじ・皐月）を毎回手続き生成
 - 盆栽を回すと、重い回転台が転がるゴロゴロという音と振動（Android・iOS アプリ、Android の Chrome）。速く回すほど細かく強くなり、回っている台をつかむとズシッと手ごたえ
 - BGM と効果音は Web Audio で和楽器風にその場で合成（太鼓・三味線・拍子木・篠笛・鉦・銅鑼）。BGM のテンポに合わせて制限時間が進みます
-- 日本語 / English / Italiano / Nederlands / Deutsch / Español / Français 対応（`?lang=en` などで指定可）
+- 16 言語対応：日本語 / English / Español / Português / Deutsch / Français / Italiano / Nederlands / 한국어 / 繁體中文 / Bahasa Indonesia / Русский / Tiếng Việt / Türkçe / ไทย / العربية（`?lang=en`、`?lang=zh-TW` などで指定可。アラビア語は右から左のレイアウト）
 - 結果画面から X・LINE・Facebook・端末の共有・コピーでシェア（アプリでは端末の共有メニューだけ）（共有されるのは紹介記事 https://techgym.jp/column/claude-code-game-bonsai/ ）
 
 ## ファイル構成
@@ -25,7 +25,7 @@
 | `game.js` | 進行・入力・判定・UI |
 | `bonsai3d.js` | three.js による床の間シーンと盆栽の手続き生成 |
 | `audio.js` | BGM シーケンサと効果音の合成 |
-| `i18n.js` | 7 言語のテキスト |
+| `i18n.js` | 16 言語のテキスト |
 | `style.css` | 共通スタイル |
 | `ads.js` | 広告（Android・iOS アプリのときだけ動く） |
 | `ads-config.js` / `build-info.js` | 広告のモード・バージョン表示（アプリ用のビルドで書き換える） |
@@ -88,7 +88,7 @@ Android と同じ Capacitor のプロジェクトに `ios/` を足していま�
 
 - Bundle ID: `jp.techgym.bonsai`（Android と同じ）／ Team ID `GNM3VTX9YG`
 - iPhone 専用・縦画面固定・全画面（iPad では iPhone 用の画面で動く）。ノッチとホームバーは safe-area でよける
-- ホーム画面の名前は 7 言語（日本語「盆栽」、英語「Bonsai」など）。トラッキングの確認（App Tracking Transparency）の説明も 7 言語
+- ホーム画面の名前は 16 言語（日本語「盆栽」、英語「Bonsai」など）。トラッキングの確認（App Tracking Transparency）の説明も 16 言語
 - 広告・リワード・一時停止・遊び方・共有は Android と同じ（戻るボタンは iOS にはないので、その処理は呼ばれないだけ）
 - AdMob の iOS 用アプリ ID は `ios/App/App/Info.plist` の `GADApplicationIdentifier`、広告ユニット ID は `ads.js` の `UNITS.ios.production`
 - アプリ用のビルド（`npm run build:app`）では、Web 版だけの部分（X・LINE・Facebook・コピーのボタン、開発用の `?lv=`・`?debug` など）をファイルから取り除く（App Store の Guideline 5.6 対策。隠すだけにしない）

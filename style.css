@@ -32,6 +32,7 @@ h1 a{color:inherit;text-decoration:none;display:flex;align-items:baseline;gap:.5
 .leaf{display:inline-block;width:14px;height:14px;background:#5fa046;border-radius:0 100% 0 100%;transform:rotate(-10deg);box-shadow:inset -2px -2px 0 rgba(0,0,0,.2)}
 .leaf.lost{background:#5a4a3a;opacity:.5}
 .hud select,.snd{font:700 14px/1 "Zen Kaku Gothic New",sans-serif;color:var(--paper);background:#2a1e15;border:1px solid #6b5a40;border-radius:8px;padding:0 10px;min-height:44px;cursor:pointer}
+.hud select{max-width:9em;text-overflow:ellipsis}
 .hud select:focus-visible,.snd:focus-visible,.btn:focus-visible,.sbtn:focus-visible,.link:focus-visible{outline:3px solid #f3c64f;outline-offset:2px}
 
 .stage{
@@ -151,7 +152,7 @@ h1 a{color:inherit;text-decoration:none;display:flex;align-items:baseline;gap:.5
 .card ul,.card ol{margin:0;padding-left:1.3em}
 .card li{margin:6px 0}
 .diagram{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:18px;align-items:center}
-.diagram svg{width:100%;height:auto;max-width:320px;justify-self:center}
+.diagram svg{width:100%;height:auto;max-width:320px;justify-self:center;direction:ltr}
 .judge-table{width:100%;border-collapse:collapse;font-size:15px}
 .judge-table th,.judge-table td{border-bottom:1px solid #d9ccb0;padding:8px 6px;text-align:left;vertical-align:top}
 .judge-table th{font:800 18px "Shippori Mincho",serif;white-space:nowrap}
@@ -165,6 +166,7 @@ h1 a{color:inherit;text-decoration:none;display:flex;align-items:baseline;gap:.5
   .hud{gap:4px}
   .hud>div{min-width:48px;padding:2px 6px}
   .hud select,.snd{padding:0 6px;font-size:13px}
+  .hud select{max-width:6.6em}
       .panel{padding:16px}
   .levelTag{font-size:12px;max-width:calc(100% - 120px)}
   .diagram{grid-template-columns:minmax(0,1fr)}

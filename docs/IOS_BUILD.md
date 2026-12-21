@@ -7,7 +7,7 @@
 - Bundle ID：`jp.techgym.bonsai`（Android と同じ）
 - チーム：Team ID `GNM3VTX9YG`（Xcode の設定に入れてあります）。Apple Developer には**個人で登録**しています（App Store の販売元は個人名になります）
 - 対応端末：iPhone（**縦画面固定**）。iPad では iPhone 用の画面で動きます
-- 言語：日本語・英語・イタリア語・オランダ語・ドイツ語・スペイン語・フランス語（端末の言語に合わせる。タイトル画面で切り替え可）
+- 言語：日本語・英語・スペイン語・ポルトガル語・ドイツ語・フランス語・イタリア語・オランダ語・韓国語・中国語（繁体字）・インドネシア語・ロシア語・ベトナム語・トルコ語・タイ語・アラビア語（端末の言語に合わせる。タイトル画面で切り替え可）
 - 広告：AdMob（iOS 用のアプリと広告ユニット。バナー・インタースティシャル・リワード）。起動時に「トラッキングの許可」の確認画面が出ます
 
 ---
@@ -136,7 +136,7 @@ Google の「Apple の App Store のデータ開示要件への準備」（AdMob
 ```
 1. Purpose and audience: BONSAI: Look at My Front! is a free 3D rhythm game for all ages about bonsai appreciation. Bonsai trees arrive one by one on a turntable; the player spins each tree and stops it with its "front" (the side meant to be viewed) facing the player on the last drum beat.
 
-2. How to use: No login or account. Tap "Start viewing" (鑑賞開始) on the title screen. Flick left/right to spin the turntable, touch to grab and stop it. The angle is judged on the 4th beat (6th for boss trees); no confirm button. "How to play" on the title screen explains how to find a tree's front. 7 languages (follows the device language; switchable on the title screen).
+2. How to use: No login or account. Tap "Start viewing" (鑑賞開始) on the title screen. Flick left/right to spin the turntable, touch to grab and stop it. The angle is judged on the 4th beat (6th for boss trees); no confirm button. "How to play" on the title screen explains how to find a tree's front. 16 languages (follows the device language; switchable on the title screen).
 
 3. External services: Google AdMob (banner, interstitial and rewarded ads) with Google's consent form (UMP) and App Tracking Transparency, and the iOS share sheet. Web fonts are loaded from Google Fonts when online. No other services or in-app purchases. The best score is stored only on the device.
 
