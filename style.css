@@ -211,3 +211,9 @@ body.app .howtoLayer{top:env(safe-area-inset-top);bottom:calc(56px + env(safe-ar
 .playLink:hover{background:#000}
 .playLink:focus-visible{outline:3px solid #f3c64f;outline-offset:2px}
 /* web-only:end */
+
+/* じっくり鑑賞（時間に余裕のあるモード）のボタン */
+.relax{margin:14px 0 0}
+.btn.sub{background:var(--paper);color:var(--ink);box-shadow:0 4px 0 #8a7a5a;font-size:16px;padding:8px 20px;min-height:46px;display:inline-flex;flex-direction:column;align-items:center;gap:3px}
+.btn.sub:active{box-shadow:0 1px 0 #8a7a5a}
+.btn.sub small{font:700 12px/1.2 "Zen Kaku Gothic New",sans-serif;letter-spacing:0;color:#6b5a40}

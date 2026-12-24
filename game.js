@@ -34,11 +34,15 @@ const G = {
   counts: [0, 0, 0, 0, 0], log: [],
   theta: 0, vel: 0, dragging: false, keyDir: 0, keySlow: false,
   fakeT: 0, round: null, sched: null,
-  paused: false, redo: null, redos: 0, practice: false
+  paused: false, redo: null, redos: 0, practice: false,
+  relax: false         // じっくり鑑賞（拍が倍・テンポは上がらない）
 };
 const now = () => (snd.ac ? snd.ac.currentTime : G.fakeT);
+// 自己ベストは、ふつうとじっくり鑑賞で別に記録する
+const BEST_KEY = () => (G.relax ? 'bonsai-front-best-relax' : 'bonsai-front-best');
 let best = 0;
-try { best = +localStorage.getItem('bonsai-front-best') || 0; } catch (e) { /* ignore */ }
+function loadBest() { try { best = +localStorage.getItem(BEST_KEY()) || 0; } catch (e) { best = 0; } }
+loadBest();
 
 // ---------------- UI ----------------
 function hud() {
@@ -46,9 +50,14 @@ function hud() {
   $('hudCombo').textContent = G.combo;
   $('hudLives').innerHTML = [0, 1, 2].map(i => `<i class="leaf${i < G.lives ? '' : ' lost'}"></i>`).join('');
 }
-function showBest() { $('best').textContent = best ? tr('best', { n: fmtInt(best) }) : ''; }
+// タイトルには、ふつうとじっくり鑑賞の両方の自己ベストを出す
+function showBest() {
+  let b0 = 0, b1 = 0;
+  try { b0 = +localStorage.getItem('bonsai-front-best') || 0; b1 = +localStorage.getItem('bonsai-front-best-relax') || 0; } catch (e) { /* ignore */ }
+  $('best').textContent = [b0 ? tr('best', { n: fmtInt(b0) }) : '', b1 ? `${tr('relaxTag')} ${tr('best', { n: fmtInt(b1) })}` : ''].filter(Boolean).join('　');
+}
 const nameOf = r => `${tr('sp.' + r.sp)} · ${tr('st.' + r.style)}`;
-const tagOf = r => (r.boss ? tr('boss') + ' · ' : '') + tr('level', { n: r.n + 1 }) + ' · ' + nameOf(r);
+const tagOf = r => (G.relax ? tr('relaxTag') + ' · ' : '') + (r.boss ? tr('boss') + ' · ' : '') + tr('level', { n: r.n + 1 }) + ' · ' + nameOf(r);
 function setBeats(P) { $('beats').innerHTML = Array.from({ length: P }, (_, i) => `<i${i === P - 1 ? ' class="k"' : ''}></i>`).join(''); }
 // GOOD のうちズレが 15° 以上のものは NOT BAD と表示する（得点の計算は同じ）
 const gradeName = (g, err = 0) => (g === 1 ? tr('god') : g === 3 && err >= 15 ? 'NOT BAD' : ['', '', 'PERFECT', 'GOOD', 'BAD'][g]);
@@ -73,20 +82,21 @@ function refreshTexts() {
 }
 
 // ---------------- ラウンド生成 ----------------
-const NORMAL = ['moyogi', 'moyogi', 'chokkan', 'shakan', 'sokan'];
+const NORMAL = ['moyogi', 'moyogi', 'chokkan', 'shakan', 'sokan', 'kabudachi', 'fukinagashi', 'neagari'];
 const BOSSES = ['kengai', 'bunjin', 'hankengai'];
 const isBoss = n => n >= 7 && ((n - 7) % 5 === 0 || (n > 14 && Math.random() < 0.25));
-const bplOf = n => 60 / Math.min(126, 80 + n * 2.2);
+// じっくり鑑賞はテンポを上げない（1 拍 0.8 秒）
+const bplOf = n => (G.relax ? 60 / 75 : 60 / Math.min(126, 80 + n * 2.2));
 
 function makeRound(n, t0) {
   const boss = isBoss(n);
-  const style = boss ? BOSSES[Math.floor((n - 7) / 5) % 3] : (n < 2 ? 'moyogi' : pick(NORMAL));
+  const style = boss ? BOSSES[Math.floor((n - 7) / 5) % 3] : (n < 2 ? 'moyogi' : pick(n < 4 ? NORMAL.slice(0, 5) : NORMAL));
   const sp = pick(STYLE_SPECIES[style]);
   const spinDir = Math.random() < 0.5 ? 1 : -1;
   return {
-    n, t0, bl: bplOf(n), P: boss ? 6 : 4, boss, style, sp, seed: Math.floor(Math.random() * 4294967296),
+    n, t0, bl: bplOf(n), P: (boss ? 6 : 4) * (G.relax ? 2 : 1), boss, style, sp, seed: Math.floor(Math.random() * 4294967296),
     offset: rand(50, 310) / DEG,
-    vel0: boss ? spinDir * rand(9, 12) : (n >= 4 ? spinDir * Math.min(5, rand(1.5, 2 + n * 0.15)) : 0),
+    vel0: boss ? spinDir * rand(9, 12) * (G.relax ? 0.7 : 1) : (n >= 4 ? spinDir * Math.min(G.relax ? 3 : 5, rand(1.5, 2 + n * 0.15)) : 0),
     free: boss, judged: false, grade: 0, err: 0,
     bonsai: null, next: null, last: false
   };
@@ -105,8 +115,9 @@ function prepare(r) {
 }
 
 // ---------------- 進行 ----------------
-function startGame() {
+function startGame(relax = G.relax) {
   snd.init();
+  G.relax = relax; loadBest();
   dropRounds();
   Object.assign(G, { mode: 'play', score: 0, combo: 0, maxCombo: 0, lives: 3, counts: [0, 0, 0, 0, 0], log: [], paused: false, redo: null, redos: 0 });
   syncAudio();
@@ -238,7 +249,7 @@ function endGame() {
   G.round = null; G.sched = null;
   stage.classList.remove('bossMode');
   updateBanner();
-  if (!G.practice && G.score > best) { best = G.score; try { localStorage.setItem('bonsai-front-best', String(best)); } catch (e) { /* ignore */ } }
+  if (!G.practice && G.score > best) { best = G.score; try { localStorage.setItem(BEST_KEY(), String(best)); } catch (e) { /* ignore */ } }
   snd.sfxGameOver();
   chip('', '');
   fillEnd();
@@ -316,8 +327,9 @@ stage.addEventListener('pointerup', release);
 stage.addEventListener('pointercancel', release);
 
 // アプリでは、遊び始め・もう一度・タイトルへ戻る・再開のたびに全画面広告を挟む
-$('startBtn').addEventListener('click', () => { snd.init(); withInterstitial(startGame); });
-$('againBtn').addEventListener('click', () => { snd.init(); withInterstitial(startGame); });
+$('startBtn').addEventListener('click', () => { snd.init(); withInterstitial(() => startGame(false)); });
+$('relaxBtn').addEventListener('click', () => { snd.init(); withInterstitial(() => startGame(true)); });
+$('againBtn').addEventListener('click', () => { snd.init(); withInterstitial(() => startGame()); });
 $('endTitle').addEventListener('click', () => withInterstitial(goTitle));
 $('pauseResume').addEventListener('click', resumeGame);
 $('pauseTitle').addEventListener('click', () => withInterstitial(goTitle));
@@ -580,7 +592,7 @@ function frame(t) {
 
 function updateIdle(dt) {
   if (!S.bonsai || titleT > 14) {
-    const st = pick(['moyogi', 'kengai', 'bunjin', 'sokan', 'shakan', 'chokkan', 'moyogi']);
+    const st = pick(['moyogi', 'kengai', 'bunjin', 'sokan', 'shakan', 'chokkan', 'moyogi', 'kabudachi', 'fukinagashi', 'neagari']);
     S.setBonsai(buildBonsai(st, pick(STYLE_SPECIES[st])));
     titleT = 0;
     if (!snapped) { S.snapCamera(S.frameTarget(W, H)); snapped = true; $('loading').hidden = true; }

@@ -372,13 +372,17 @@ export const SPECIES = {
   goyo: { bark: 'pine', card: 'needle5', mode: 'tuft', cs: 0.09, cd: 820, fill: 0.55, hsl: [0.38, 0.26, 0.3] },
   shimpaku: { bark: 'shimpaku', card: 'spray', mode: 'spray', cs: 0.085, cd: 1500, fill: 0.55, hsl: [0.25, 0.5, 0.2], jin: true },
   momiji: { bark: 'maple', card: 'maplecard', mode: 'leaf', cs: 0.075, cd: 900, fill: 0.15, colors: ['#c0271a', '#d8401c', '#e8661c', '#b81f1f', '#f0a028', '#d63a2a'], big: 1.12 },
+  aomomiji: { bark: 'maple', card: 'maplecard', mode: 'leaf', cs: 0.075, cd: 900, fill: 0.15, colors: ['#4f8f2a', '#6aa83a', '#3f7a22', '#83b846', '#5c9a30', '#9cc455'], big: 1.12 },
   satsuki: { bark: 'smooth', card: 'rosette', mode: 'leaf', cs: 0.08, cd: 1100, fill: 0.5, hsl: [0.28, 0.55, 0.2], flowers: ['#ff5c9d', '#f7a1c4', '#ffffff', '#e8326c', '#ff8fb8'], big: 1.08 }
 };
 export const STYLE_SPECIES = {
-  moyogi: ['kuromatsu', 'shimpaku', 'momiji', 'satsuki', 'goyo'],
+  moyogi: ['kuromatsu', 'shimpaku', 'momiji', 'satsuki', 'goyo', 'aomomiji'],
   chokkan: ['kuromatsu', 'akamatsu', 'goyo'],
   shakan: ['kuromatsu', 'shimpaku', 'satsuki'],
-  sokan: ['momiji', 'kuromatsu', 'goyo'],
+  sokan: ['momiji', 'kuromatsu', 'goyo', 'aomomiji'],
+  kabudachi: ['momiji', 'aomomiji', 'satsuki', 'shimpaku'],
+  fukinagashi: ['kuromatsu', 'shimpaku', 'goyo'],
+  neagari: ['kuromatsu', 'akamatsu', 'satsuki', 'aomomiji'],
   kengai: ['shimpaku', 'kuromatsu', 'satsuki'],
   hankengai: ['shimpaku', 'satsuki', 'goyo'],
   bunjin: ['akamatsu', 'shimpaku']
@@ -570,8 +574,13 @@ function branch(T, curve, s, a, L, R0, o = {}) {
   const r = Math.max(0.012, R0 * (1 - 0.75 * Math.pow(s, 0.8)) * 0.55);
   tube(T, pts, r, 0.007, null, { tub: 16, rad: 7 });
   const sub = pts[2].clone(), sd = V(-d.z, 0, d.x).multiplyScalar(Math.random() < 0.5 ? 1 : -1); // 小枝
-  tube(T, [sub, sub.clone().addScaledVector(sd, L * 0.2).addScaledVector(d, L * 0.15).add(V(0, 0.01, 0))], r * 0.4, 0.005, null, { tub: 6, rad: 5 });
-  addPad(T, pts[3].clone().add(V(0, 0.025, 0)), d, L * 0.42 + 0.07, L * 0.32 + 0.07, o.th || 0.08);
+  // 長い枝はときどき二股にして、小枝の先にも小さな葉の塊を付ける（段が重なって複雑に見える）
+  const fork = !o.noFork && L > 0.22 && Math.random() < 0.6;
+  const subEnd = sub.clone().addScaledVector(sd, L * (fork ? 0.34 : 0.2)).addScaledVector(d, L * 0.15).add(V(0, fork ? rand(0.02, 0.06) : 0.01, 0));
+  tube(T, [sub, sub.clone().lerp(subEnd, 0.5).add(V(0, 0.01, 0)), subEnd], r * (fork ? 0.55 : 0.4), 0.005, null, { tub: 6, rad: 5 });
+  const k = fork ? 0.82 : 1;
+  addPad(T, pts[3].clone().add(V(0, 0.025, 0)), d, (L * 0.42 + 0.07) * k, (L * 0.32 + 0.07) * k, o.th || 0.08);
+  if (fork) addPad(T, subEnd.clone().add(V(0, 0.02, 0)), sd.clone().add(d).normalize(), L * 0.24 + 0.05, L * 0.2 + 0.05, (o.th || 0.08) * 0.8);
 }
 function apex(T, top, a = 0.16, b = 0.14, th = 0.12) {
   // 頂上：幹の先から小枝を何本か葉の中へ伸ばし、その上に葉を茂らせる（葉が浮いて見えないように）
@@ -601,6 +610,8 @@ function jin(T, curve, s, a, len) {
     0.012, 0.0015, T.jinMat, { tub: 10, rad: 6 });
 }
 function branchSet(T, curve, R0, first, ss, Ls) {
+  ss = ss.map(s => Math.min(0.9, s + rand(-0.035, 0.035))); Ls = Ls.map(L => L * rand(0.82, 1.18));
+  if (ss.length > 4 && Math.random() < 0.3) { ss = ss.slice(0, -1); Ls = Ls.slice(0, -1); } // 枝の数も変える
   const angs = [sideA(first), sideA(-first), backA(), sideA(first) + rand(-0.3, 0.25), sideA(-first) + rand(-0.25, 0.3), Math.random() < 0.5 ? backA() : sideA(first), sideA(-first)];
   ss.forEach((s, i) => branch(T, curve, s, angs[i % angs.length], Ls[i], R0));
 }
@@ -656,6 +667,66 @@ const BUILD = {
     branchSet(T, c1, R0, -sd, [0.38, 0.5, 0.6, 0.7, 0.8], [0.4, 0.32, 0.27, 0.22, 0.16]);
     [[0.45, sideA(sd), 0.3], [0.62, backA(), 0.24], [0.78, sideA(sd), 0.17]].forEach(([s, a, L]) => branch(T, c2, s, a, L, R0 * 0.68));
     apex(T, p1[N - 1]); apex(T, p2[N - 1], 0.13, 0.11, 0.1);
+  },
+  // 株立ち：一つの根元から 3〜5 本の幹。いちばん高い幹は中央のやや奥、ほかの幹は左右と奥へ広がる（手前には出ない）
+  kabudachi(T) {
+    const n = 3 + Math.floor(rand(0, 3)), h = rand(0.85, 1.0), R0 = rand(0.05, 0.065);
+    const trunks = [{ x: 0, z: -0.03, h, lean: 0 }];
+    for (let i = 1; i < n; i++) {
+      const sd = i % 2 ? 1 : -1, j = Math.ceil(i / 2);
+      trunks.push({ x: sd * (0.05 + 0.045 * j) * rand(0.85, 1.15), z: -rand(0, 0.06) * j, h: h * rand(0.5, 0.85) / Math.sqrt(j), lean: sd * rand(0.08, 0.16) * j });
+    }
+    trunks.forEach((t, i) => {
+      const N = 7, pts = [], ph = rand(0, TAU), A = rand(0.02, 0.05);
+      for (let k = 0; k < N; k++) {
+        const s = k / (N - 1);
+        pts.push(V(t.x * (0.35 + 0.65 * Math.min(1, s * 4)) + t.lean * s * s + A * Math.sin(s * Math.PI * 2 + ph), s * t.h, t.z + 0.07 * s * s));
+      }
+      const r0 = R0 * (i ? rand(0.6, 0.8) : 1);
+      const c = tube(T, pts, r0, r0 * 0.25, null, { ...TRUNK, flare: i ? 0.5 : 0.9 });
+      const out = t.x === 0 ? (Math.random() < 0.5 ? 1 : -1) : Math.sign(t.x);
+      const ss = i ? [0.55, 0.72] : [0.42, 0.56, 0.7, 0.82], Ls = i ? [0.22, 0.16] : [0.3, 0.26, 0.2, 0.15];
+      const angs = i ? [sideA(out), Math.random() < 0.5 ? backA() : sideA(out)] : [sideA(out), sideA(-out), backA(), sideA(out)];
+      ss.forEach((s, k) => branch(T, c, s, angs[k], Ls[k] * rand(0.85, 1.15), r0, { noFork: !!i }));
+      apex(T, pts[N - 1], i ? 0.11 : 0.14, i ? 0.1 : 0.12, i ? 0.09 : 0.11);
+    });
+    roots(T, R0 * 1.5, 0, 1.15);
+  },
+  // 吹き流し：幹も枝も風下の一方向へ流れる。流れは正面から見て左右に見える
+  fukinagashi(T) {
+    const sd = Math.random() < 0.5 ? 1 : -1, h = rand(0.72, 0.85), N = 8, pts = [];
+    for (let i = 0; i < N; i++) { const s = i / (N - 1); pts.push(V(sd * (0.5 * s * s * h + 0.05 * Math.sin(s * Math.PI * 2)), s * h, 0.08 * s * s)); }
+    const R0 = rand(0.07, 0.085);
+    const c = tube(T, pts, R0, R0 * 0.2, null, { ...TRUNK, flare: 1 });
+    roots(T, R0, -sd * 1.2);
+    const ss = [0.3, 0.42, 0.53, 0.64, 0.74, 0.84];
+    ss.forEach((s, i) => {
+      const a = i % 3 === 2 ? backA() * 0.6 + (sd > 0 ? 0 : -Math.PI * 0.4) : (sd > 0 ? 0 : Math.PI) + (sd > 0 ? -1 : 1) * rand(-0.15, 0.6); // ほぼ風下、ときどき奥
+      branch(T, c, s + rand(-0.03, 0.03), a, rand(0.32, 0.46) * (1.1 - s * 0.5), R0, { droop: rand(0.02, 0.06), th: 0.07 });
+    });
+    apex(T, pts[N - 1], 0.17, 0.12, 0.1);
+    if (T.sp.jin || Math.random() < 0.5) { jin(T, c, rand(0.35, 0.5), Math.PI * (sd > 0 ? 1 : 0) + rand(-0.3, 0.3), 0.16); jin(T, c, rand(0.6, 0.72), Math.PI * (sd > 0 ? 1 : 0) + rand(-0.3, 0.3), 0.12); }
+  },
+  // 根上がり：太い根が鉢の上に高く持ち上がり、その上から幹が立つ。根は左右に大きく開いて見える
+  neagari(T) {
+    const lift = rand(0.2, 0.28), h = rand(0.85, 1.0), A = rand(0.08, 0.13), ph = Math.random() < 0.5 ? 0 : Math.PI, N = 7, pts = [];
+    for (let i = 0; i < N; i++) { const s = i / (N - 1); pts.push(V(A * Math.sin(s * Math.PI * 1.5 + ph) * (1 - 0.5 * s), lift + s * (h - lift), 0.1 * s * s)); }
+    const ex = pts[N - 1].x; pts.forEach((p, i) => { p.x -= ex * (i / (N - 1)) * 0.7; });
+    const R0 = rand(0.07, 0.085);
+    const c = tube(T, pts, R0, R0 * 0.22, null, TRUNK);
+    const nr = 4 + Math.floor(rand(0, 2)), base = pts[0];
+    for (let i = 0; i < nr; i++) {
+      // 左右に大きく、奥へ少し。手前へ出る根は短く
+      const a = [0, Math.PI, Math.PI * 0.15 + rand(-0.2, 0.2), Math.PI * 0.85 + rand(-0.2, 0.2), -Math.PI / 2 + rand(-0.4, 0.4), Math.PI / 2][i] + rand(-0.15, 0.15);
+      const front = Math.sin(a) > 0.5, L = front ? rand(0.14, 0.18) : rand(0.24, 0.32);
+      const d = dirOf(a);
+      const rp = [base.clone().add(V(0, 0.02, 0)), base.clone().addScaledVector(d, L * 0.3).add(V(0, -lift * 0.25, 0)),
+        base.clone().addScaledVector(d, L * 0.65).add(V(rand(-0.02, 0.02), -lift * 0.7, rand(-0.02, 0.02))), V(d.x * L, -0.01, d.z * L)];
+      tube(T, rp, R0 * rand(0.45, 0.6), R0 * 0.15, null, { tub: 24, rad: 9, pow: 0.7 });
+    }
+    roots(T, R0 * 0.6, 0, 0.8);
+    branchSet(T, c, R0, Math.random() < 0.5 ? 1 : -1, [0.3, 0.44, 0.56, 0.68, 0.8], [0.4, 0.34, 0.28, 0.22, 0.16]);
+    apex(T, pts[N - 1]);
   },
   kengai(T) { cascade(T, true); },
   hankengai(T) { cascade(T, false); },
