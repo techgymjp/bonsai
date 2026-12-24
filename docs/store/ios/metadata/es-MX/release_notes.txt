@@ -1,3 +1,4 @@
 - Nuevos estilos: multitronco, barrido por el viento y raíces expuestas, y el arce japonés verde. Las ramas varían más cada vez
 - Nuevo modo «Con calma»: el doble de tiempo y un ritmo fijo (récord aparte)
+- Ramas más naturales: en las coníferas bajan, en los caducifolios suben, y algunas salen hacia ti
 - Ahora en 16 idiomas

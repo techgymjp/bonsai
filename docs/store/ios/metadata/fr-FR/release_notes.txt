@@ -1,3 +1,4 @@
 - Nouveaux styles : cépée, battu par le vent et racines exposées, plus l’érable du Japon vert. Les branches varient davantage à chaque fois
 - Nouveau mode « Prendre son temps » : deux fois plus de temps et un tempo constant (record à part)
+- Branches plus naturelles : elles descendent chez les conifères, montent chez les feuillus, et certaines viennent vers vous
 - Désormais en 16 langues

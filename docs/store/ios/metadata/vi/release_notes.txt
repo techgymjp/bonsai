@@ -1,3 +1,4 @@
 - Dáng mới: thế bụi, gió lùa và rễ lộ, cùng phong Nhật xanh. Cành nhánh đa dạng hơn mỗi lần
 - Chế độ mới "Thong thả": gấp đôi thời gian, nhịp cố định (kỷ lục riêng)
+- Cành tự nhiên hơn: cây lá kim cành rủ xuống, cây rụng lá cành vươn lên, và có cành hướng về phía bạn
 - Hỗ trợ 16 ngôn ngữ

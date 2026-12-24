@@ -1,3 +1,4 @@
 - New tree styles: clump, windswept and exposed root, plus a green Japanese maple. Branching is now more varied every time
 - New "Take your time" mode: twice the time and a steady tempo (separate best score)
+- More natural branching: conifer branches descend, deciduous branches rise, and some branches come toward you
 - Now in 16 languages

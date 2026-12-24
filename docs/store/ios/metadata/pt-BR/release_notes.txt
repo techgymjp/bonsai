@@ -1,3 +1,4 @@
 - Novos estilos: touceira, varrido pelo vento e raízes expostas, e o bordo japonês verde. Os galhos variam mais a cada vez
 - Novo modo "Com calma": o dobro do tempo e ritmo fixo (recorde separado)
+- Galhos mais naturais: nas coníferas descem, nas caducifólias sobem, e alguns vêm na sua direção
 - Agora em 16 idiomas

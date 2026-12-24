@@ -1,3 +1,4 @@
 - Yeni stiller: çok gövdeli, rüzgârla savrulmuş ve açık kökler, ayrıca yeşil Japon akçaağacı. Dallar artık her seferinde daha çeşitli
 - Yeni "Acele etme" modu: iki kat süre ve sabit tempo (ayrı rekor)
+- Daha doğal dallar: iğne yapraklılarda aşağı, yaprak dökenlerde yukarı uzanır, bazıları size doğru
 - Artık 16 dilde
