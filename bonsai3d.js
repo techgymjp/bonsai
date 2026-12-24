@@ -562,14 +562,19 @@ const sideA = sd => (sd > 0 ? rand(-0.42, 0.06) : Math.PI + rand(-0.06, 0.42)); 
 const backA = () => -Math.PI / 2 + rand(-0.6, 0.6);                               // 奥
 const dirOf = a => V(Math.cos(a), 0, Math.sin(a));
 
+// 枝の角度：針葉樹（松・真柏）の主な枝は幹から下がって出て、先で少し持ち上がる。落葉樹（もみじ・皐月）は上向きに伸びる。
+// 下の枝ほど角度が強い
+const conifer = sp => sp.mode !== 'leaf';
 function branch(T, curve, s, a, L, R0, o = {}) {
   const O = curve.getPointAt(s), d = dirOf(a);
   const droop = o.droop || 0;
+  const ka = Math.max(0.35, 1.15 - s) * rand(0.8, 1.2);
+  const ys = conifer(T.sp) ? [-0.14, -0.27, -0.24].map(y => y * L * ka) : [0.1, 0.22, 0.33].map(y => y * L * ka);
   const pts = [
     O.clone(),
-    O.clone().addScaledVector(d, L * 0.3).add(V(0, -0.01 - droop * 0.3, 0)),
-    O.clone().addScaledVector(d, L * 0.65).add(V(rand(-0.025, 0.025), -0.035 - droop * 0.7, rand(-0.025, 0.025))),
-    O.clone().addScaledVector(d, L).add(V(0, -0.015 - droop, 0))
+    O.clone().addScaledVector(d, L * 0.3).add(V(0, ys[0] - 0.01 - droop * 0.3, 0)),
+    O.clone().addScaledVector(d, L * 0.65).add(V(rand(-0.025, 0.025), ys[1] - 0.02 - droop * 0.7, rand(-0.025, 0.025))),
+    O.clone().addScaledVector(d, L).add(V(0, ys[2] - 0.01 - droop, 0))
   ];
   const r = Math.max(0.012, R0 * (1 - 0.75 * Math.pow(s, 0.8)) * 0.55);
   tube(T, pts, r, 0.007, null, { tub: 16, rad: 7 });
@@ -614,6 +619,16 @@ function branchSet(T, curve, R0, first, ss, Ls) {
   if (ss.length > 4 && Math.random() < 0.3) { ss = ss.slice(0, -1); Ls = Ls.slice(0, -1); } // 枝の数も変える
   const angs = [sideA(first), sideA(-first), backA(), sideA(first) + rand(-0.3, 0.25), sideA(-first) + rand(-0.25, 0.3), Math.random() < 0.5 ? backA() : sideA(first), sideA(-first)];
   ss.forEach((s, i) => branch(T, curve, s, angs[i % angs.length], Ls[i], R0));
+  frontBranches(T, curve, R0, ss[Math.floor(ss.length / 2)]);
+}
+// 正面側の枝：幹の中ほどより上に、手前へ斜めに出る短い枝を 1〜2 本（幹の立ち上がりが隠れないよう短く高く）
+const frontA = () => Math.PI / 2 + (Math.random() < 0.5 ? 1 : -1) * rand(0.55, 0.95);
+function frontBranches(T, curve, R0, s0) {
+  const n = Math.random() < 0.45 ? 2 : 1;
+  for (let i = 0; i < n; i++) {
+    const s = Math.min(0.86, s0 + 0.06 + i * rand(0.1, 0.14) + rand(0, 0.04));
+    branch(T, curve, s, frontA(), rand(0.13, 0.19) * (1 - i * 0.2), R0, { noFork: true, th: 0.07 });
+  }
 }
 const TRUNK = { flare: 0.9, ridge: 0.09, rad: 18 };
 
@@ -641,6 +656,7 @@ const BUILD = {
     const ss = [0.36, 0.46, 0.55, 0.63, 0.71, 0.78, 0.85], Ls = [0.42, 0.38, 0.32, 0.27, 0.22, 0.17, 0.13];
     const angs = [sideA(f), sideA(-f), backA(), sideA(f), sideA(-f), backA(), sideA(f)];
     ss.forEach((s, i) => branch(T, c, s, angs[i], Ls[i], R0));
+    frontBranches(T, c, R0, 0.6);
     apex(T, pts[N - 1], 0.13, 0.12, 0.12);
   },
   shakan(T) {
