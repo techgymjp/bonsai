@@ -1,1 +1,3 @@
-Trò chơi nay hỗ trợ 16 ngôn ngữ: thêm tiếng Bồ Đào Nha, Hàn, Trung (Phồn thể), Indonesia, Nga, Việt, Thổ Nhĩ Kỳ, Thái và Ả Rập. Ngôn ngữ theo thiết bị và có thể đổi ở màn hình chính.
+- Dáng mới: thế bụi, gió lùa và rễ lộ, cùng phong Nhật xanh. Cành nhánh đa dạng hơn mỗi lần
+- Chế độ mới "Thong thả": gấp đôi thời gian, nhịp cố định (kỷ lục riêng)
+- Hỗ trợ 16 ngôn ngữ

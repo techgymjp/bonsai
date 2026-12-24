@@ -23,8 +23,9 @@ Begitulah cara melihat bonsai sungguhan. Setelah beberapa ronde, kamu akan mulai
 Gaya "kengai" yang menjuntai dan gaya "bunjin" yang sulit dibaca datang berputar dengan cepat.
 
 ■ Bonsai 3D yang realistis
-- 7 gaya: tegak informal, tegak formal, miring, batang ganda, cascade, semi-cascade, literati
-- 6 jenis: pinus hitam, pinus merah, pinus putih Jepang, juniper Tiongkok, maple Jepang, azalea satsuki
+- 10 gaya: tegak informal, tegak formal, miring, batang ganda, rumpun, tertiup angin, akar terangkat, cascade, semi-cascade, literati
+- 7 jenis: pinus hitam, pinus merah, pinus putih Jepang, juniper Tiongkok, maple Jepang, maple Jepang hijau, azalea satsuki
+- Mode "Santai saja": waktu dua kali lipat dan tempo yang tidak pernah bertambah cepat
 - Setiap pohon dibuat saat itu juga, jadi tidak akan ada yang sama
 - Ruang Jepang yang diterangi cahaya dari pintu shoji. Daun bergoyang saat diputar
 

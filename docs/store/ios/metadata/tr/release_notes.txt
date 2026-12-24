@@ -1,1 +1,3 @@
-Oyun artık 16 dilde: Portekizce, Korece, Geleneksel Çince, Endonezce, Rusça, Vietnamca, Türkçe, Tayca ve Arapça eklendi. Cihazının dilini kullanır; dili başlık ekranından değiştirebilirsin.
+- Yeni stiller: çok gövdeli, rüzgârla savrulmuş ve açık kökler, ayrıca yeşil Japon akçaağacı. Dallar artık her seferinde daha çeşitli
+- Yeni "Acele etme" modu: iki kat süre ve sabit tempo (ayrı rekor)
+- Artık 16 dilde

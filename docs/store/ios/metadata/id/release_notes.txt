@@ -1,1 +1,3 @@
-Game kini tersedia dalam 16 bahasa: ditambahkan bahasa Portugis, Korea, Tionghoa Tradisional, Indonesia, Rusia, Vietnam, Turki, Thai, dan Arab. Bahasa mengikuti perangkatmu dan bisa diganti di layar judul.
+- Gaya baru: rumpun, tertiup angin, dan akar terangkat, plus maple Jepang hijau. Percabangan kini lebih beragam
+- Mode baru "Santai saja": waktu dua kali lipat dan tempo tetap (rekor terpisah)
+- Kini dalam 16 bahasa

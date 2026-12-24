@@ -23,8 +23,9 @@ Gerçek bonsailere tam da böyle bakılır. Birkaç turdan sonra sen de görmeye
 Şelale gibi sarkan "kengai" ve okunması zor "bunjin" stili büyük hızla dönerek gelir.
 
 ■ Gerçekçi 3D bonsailer
-- 7 stil: serbest dik, resmi dik, eğik, çift gövde, şelale, yarı şelale, edebi
-- 6 tür: kara çam, kızıl çam, Japon ak çamı, Çin ardıcı, Japon akçaağacı, satsuki açelyası
+- 10 stil: serbest dik, resmî dik, eğik, çift gövde, çok gövdeli, rüzgârla savrulmuş, açık kökler, şelale, yarı şelale, edebî
+- 7 tür: kara çam, kızıl çam, Japon ak çamı, Çin ardıcı, Japon akçaağacı, yeşil Japon akçaağacı, satsuki açelyası
+- "Acele etme" modu: iki kat süre ve hiç hızlanmayan tempo
 - Her ağaç anında üretilir, aynısını asla görmezsin
 - Shoji kâğıt kapılardan ışık süzülen bir Japon odası. Çevirdikçe yapraklar sallanır
 

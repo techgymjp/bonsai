@@ -23,8 +23,9 @@ Transformamos esse ritual japonês tranquilo em um jogo de ritmo 3D cheio de ene
 O "kengai" em cascata e o difícil estilo "bunjin" chegam girando em alta velocidade.
 
 ■ Bonsais 3D realistas
-- 7 estilos: vertical informal, vertical formal, inclinado, tronco duplo, cascata, semicascata e literati
-- 6 espécies: pinheiro-negro, pinheiro-vermelho, pinheiro-branco-japonês, junípero-chinês, bordo japonês e azaleia satsuki
+- 10 estilos: vertical informal, vertical formal, inclinado, tronco duplo, touceira, varrido pelo vento, raízes expostas, cascata, semicascata e literati
+- 7 espécies: pinheiro-negro, pinheiro-vermelho, pinheiro-branco-japonês, junípero-chinês, bordo japonês, bordo japonês verde e azaleia satsuki
+- Modo "Com calma": o dobro do tempo e um ritmo que nunca acelera
 - Cada árvore é gerada na hora: você nunca verá duas iguais
 - Uma sala japonesa iluminada através de painéis shoji. As folhas balançam quando você gira
 

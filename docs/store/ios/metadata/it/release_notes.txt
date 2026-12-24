@@ -1,1 +1,3 @@
-Il gioco ora è in 16 lingue: aggiunti portoghese, coreano, cinese tradizionale, indonesiano, russo, vietnamita, turco, thailandese e arabo. Segue la lingua del dispositivo e puoi cambiarla nella schermata del titolo.
+- Nuovi stili: ceppaia, battuto dal vento e radici esposte, più l’acero giapponese verde. I rami cambiano di più ogni volta
+- Nuova modalità «Con calma»: tempo doppio e ritmo costante (record separato)
+- Ora in 16 lingue

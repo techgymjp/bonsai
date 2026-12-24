@@ -23,8 +23,9 @@ Así se mira un bonsái de verdad. Tras unas rondas empezarás a verlo.
 El «kengai» en cascada y el esquivo estilo «bunjin» llegan girando a toda velocidad.
 
 ■ Bonsáis 3D realistas
-- 7 estilos: vertical informal, vertical formal, inclinado, doble tronco, cascada, semicascada, literati
-- 6 especies: pino negro, pino rojo, pino blanco japonés, enebro chino, arce japonés y azalea satsuki
+- 10 estilos: vertical informal, vertical formal, inclinado, doble tronco, multitronco, barrido por el viento, raíces expuestas, cascada, semicascada, literati
+- 7 especies: pino negro, pino rojo, pino blanco japonés, enebro chino, arce japonés, arce japonés verde y azalea satsuki
+- Modo «Con calma»: el doble de tiempo y un ritmo que nunca se acelera
 - Cada árbol se genera al momento: nunca verás dos iguales
 - Una alcoba japonesa iluminada a través de paneles shoji. Las hojas se mecen al girar
 

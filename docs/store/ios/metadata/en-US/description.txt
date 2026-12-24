@@ -23,8 +23,9 @@ It's the way real bonsai are viewed. Play a few rounds and you'll start to see i
 The cascading "kengai" and the elusive "bunjin" style spin in at high speed.
 
 ■ Realistic 3D bonsai
-- 7 styles: informal upright, formal upright, slanting, twin trunk, cascade, semi-cascade, literati
-- 6 species: black pine, red pine, Japanese white pine, Chinese juniper, Japanese maple, satsuki azalea
+- 10 styles: informal upright, formal upright, slanting, twin trunk, clump, windswept, exposed root, cascade, semi-cascade, literati
+- 7 species: black pine, red pine, Japanese white pine, Chinese juniper, Japanese maple, green Japanese maple, satsuki azalea
+- "Take your time" mode: twice the time and a tempo that never speeds up
 - Every tree is generated on the spot, so you never see the same one twice
 - A Japanese alcove lit through shoji screens. Leaves sway as you spin
 

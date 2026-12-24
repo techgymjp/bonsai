@@ -1,1 +1,3 @@
-Het spel is nu in 16 talen: Portugees, Koreaans, Traditioneel Chinees, Indonesisch, Russisch, Vietnamees, Turks, Thai en Arabisch zijn toegevoegd. Het volgt de taal van je toestel en je kunt wisselen op het titelscherm.
+- Nieuwe stijlen: meerstammig, door de wind geblazen en blootliggende wortels, plus de groene Japanse esdoorn. De takken variëren elke keer meer
+- Nieuwe modus "Rustig bekijken": dubbele tijd en een vast tempo (apart record)
+- Nu in 16 talen

@@ -1,1 +1,3 @@
-O jogo agora está em 16 idiomas: foram adicionados português, coreano, chinês tradicional, indonésio, russo, vietnamita, turco, tailandês e árabe. Ele segue o idioma do aparelho, e você pode trocar na tela de título.
+- Novos estilos: touceira, varrido pelo vento e raízes expostas, e o bordo japonês verde. Os galhos variam mais a cada vez
+- Novo modo "Com calma": o dobro do tempo e ritmo fixo (recorde separado)
+- Agora em 16 idiomas

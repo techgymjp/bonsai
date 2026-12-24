@@ -23,8 +23,9 @@ C'est ainsi qu'on regarde un vrai bonsaï. Après quelques manches, vous le verr
 Le « kengai » en cascade et le style « bunjin », difficile à lire, arrivent en tournant à toute vitesse.
 
 ■ Des bonsaïs 3D réalistes
-- 7 styles : droit informel, droit formel, penché, double tronc, cascade, semi-cascade, lettré
-- 6 essences : pin noir, pin rouge, pin blanc du Japon, genévrier de Chine, érable du Japon, azalée satsuki
+- 10 styles : droit informel, droit formel, penché, double tronc, cépée, battu par le vent, racines exposées, cascade, semi-cascade, lettré
+- 7 essences : pin noir, pin rouge, pin blanc du Japon, genévrier de Chine, érable du Japon, érable du Japon vert, azalée satsuki
+- Mode « Prendre son temps » : deux fois plus de temps et un tempo qui n’accélère jamais
 - Chaque arbre est généré à la volée : jamais deux fois le même
 - Une alcôve japonaise éclairée à travers des panneaux shoji. Les feuilles se balancent quand vous tournez
 

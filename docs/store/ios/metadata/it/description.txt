@@ -23,8 +23,9 @@ Abbiamo trasformato questo tranquillo rito giapponese in un gioco di ritmo 3D ad
 Il "kengai" a cascata e lo sfuggente stile "bunjin" arrivano girando ad alta velocità.
 
 ■ Bonsai 3D realistici
-- 7 stili: eretto informale, eretto formale, inclinato, doppio tronco, cascata, semicascata, letterato
-- 6 specie: pino nero, pino rosso, pino bianco giapponese, ginepro cinese, acero giapponese, azalea satsuki
+- 10 stili: eretto informale, eretto formale, inclinato, doppio tronco, ceppaia, battuto dal vento, radici esposte, cascata, semicascata, letterato
+- 7 specie: pino nero, pino rosso, pino bianco giapponese, ginepro cinese, acero giapponese, acero giapponese verde, azalea satsuki
+- Modalità «Con calma»: il doppio del tempo e un ritmo che non accelera mai
 - Ogni albero viene generato al momento: non ne vedrai mai due uguali
 - Un'alcova giapponese illuminata attraverso i pannelli shoji. Le foglie ondeggiano quando giri
 

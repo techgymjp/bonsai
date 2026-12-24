@@ -1,1 +1,3 @@
-The game now speaks 16 languages: Portuguese, Korean, Traditional Chinese, Indonesian, Russian, Vietnamese, Turkish, Thai and Arabic have been added. It follows your device language, and you can switch on the title screen.
+- New tree styles: clump, windswept and exposed root, plus a green Japanese maple. Branching is now more varied every time
+- New "Take your time" mode: twice the time and a steady tempo (separate best score)
+- Now in 16 languages

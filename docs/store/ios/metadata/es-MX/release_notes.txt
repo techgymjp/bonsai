@@ -1,1 +1,3 @@
-El juego ya está en 16 idiomas: se añaden portugués, coreano, chino tradicional, indonesio, ruso, vietnamita, turco, tailandés y árabe. Usa el idioma del dispositivo y puedes cambiarlo en la pantalla de título.
+- Nuevos estilos: multitronco, barrido por el viento y raíces expuestas, y el arce japonés verde. Las ramas varían más cada vez
+- Nuevo modo «Con calma»: el doble de tiempo y un ritmo fijo (récord aparte)
+- Ahora en 16 idiomas
