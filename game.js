@@ -262,9 +262,11 @@ function endGame() {
 
 function rankOf(s) { const th = [0, 6000, 18000, 40000, 80000]; let i = 0; th.forEach((v, k) => { if (s >= v) i = k; }); return tr('ranks')[i]; }
 const shareText = () => tr('shareText', { s: fmtInt(G.score), r: rankOf(G.score), c: G.maxCombo }) + (G.redos ? ` (${tr('redoUsed', { n: G.redos })})` : '');
-// シェアで共有するのはゲームの紹介記事（そこからゲームへ遷移できる）
-const SHARE_URL = 'https://techgym.jp/column/claude-code-game-bonsai/';
+// シェアで共有するのは Web 版のゲーム（GitHub Pages）。共有文には全言語で #techgym を付ける
+const SHARE_URL = 'https://techgymjp.github.io/bonsai/';
 const gameUrl = () => SHARE_URL;
+const SHARE_TAG = 'techgym';
+const tagged = t => t.includes('#' + SHARE_TAG) ? t : `${t} #${SHARE_TAG}`;
 
 function fillEnd() {
   $('total').textContent = fmtInt(G.score);
@@ -275,8 +277,8 @@ function fillEnd() {
   // web-only:start
   // Web 版だけの共有ボタン(アプリでは端末の共有メニューだけを使うので、アプリのファイルには入れない)
   const text = shareText(), url = gameUrl(), e = encodeURIComponent;
-  $('shX').href = `https://twitter.com/intent/tweet?text=${e(text)}&url=${e(url)}&hashtags=${e('盆栽俺の正面を見ろ')}`;
-  $('shLine').href = `https://social-plugins.line.me/lineit/share?url=${e(url)}&text=${e(text)}`;
+  $('shX').href = `https://twitter.com/intent/tweet?text=${e(text)}&url=${e(url)}&hashtags=${e('盆栽俺の正面を見ろ,' + SHARE_TAG)}`;
+  $('shLine').href = `https://social-plugins.line.me/lineit/share?url=${e(url)}&text=${e(tagged(text))}`;
   $('shFb').href = `https://www.facebook.com/sharer/sharer.php?u=${e(url)}`;
   // web-only:end
   $('shNative').hidden = !navigator.share && !plugin('Share');
@@ -365,7 +367,7 @@ $('lang').addEventListener('change', e => { setLang(e.target.value); refreshText
 
 // web-only:start
 $('copyBtn').addEventListener('click', async () => {
-  try { await navigator.clipboard.writeText(shareText() + ' ' + gameUrl()); $('copyBtn').textContent = tr('copied'); }
+  try { await navigator.clipboard.writeText(tagged(shareText()) + ' ' + gameUrl()); $('copyBtn').textContent = tr('copied'); }
   catch (e) { $('copyBtn').textContent = '×'; }
   setTimeout(() => { $('copyBtn').textContent = tr('copy'); }, 1600);
 });
@@ -373,8 +375,8 @@ $('copyBtn').addEventListener('click', async () => {
 $('shNative').addEventListener('click', async () => {
   const Share = plugin('Share');
   try {
-    if (Share) await Share.share({ title: document.title, text: shareText(), url: gameUrl(), dialogTitle: tr('share') });
-    else await navigator.share({ title: document.title, text: shareText(), url: gameUrl() });
+    if (Share) await Share.share({ title: document.title, text: tagged(shareText()), url: gameUrl(), dialogTitle: tr('share') });
+    else await navigator.share({ title: document.title, text: tagged(shareText()), url: gameUrl() });
   } catch (e) { /* cancelled */ }
 });
 

@@ -15,7 +15,7 @@
 - 盆栽を回すと、重い回転台が転がるゴロゴロという音と振動（Android・iOS アプリ、Android の Chrome）。速く回すほど細かく強くなり、回っている台をつかむとズシッと手ごたえ
 - BGM と効果音は Web Audio で和楽器風にその場で合成（太鼓・三味線・拍子木・篠笛・鉦・銅鑼）。BGM のテンポに合わせて制限時間が進みます
 - 16 言語対応：日本語 / English / Español / Português / Deutsch / Français / Italiano / Nederlands / 한국어 / 繁體中文 / Bahasa Indonesia / Русский / Tiếng Việt / Türkçe / ไทย / العربية（`?lang=en`、`?lang=zh-TW` などで指定可。アラビア語は右から左のレイアウト）
-- 結果画面から X・LINE・Facebook・端末の共有・コピーでシェア（アプリでは端末の共有メニューだけ）（共有されるのは紹介記事 https://techgym.jp/column/claude-code-game-bonsai/ ）
+- 結果画面から X・LINE・Facebook・端末の共有・コピーでシェア（アプリでは端末の共有メニューだけ）（共有されるのは Web 版 https://techgymjp.github.io/bonsai/ 、共有文には #techgym を付ける）
 
 ## ファイル構成
 
